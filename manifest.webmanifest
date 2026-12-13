@@ -1,0 +1,20 @@
+{
+  "name": "25時、ナイトコードで。// Nightcord at 25:00",
+  "short_name": "25:00 LIVE",
+  "description": "25時、ナイトコードで。(Nightcord at 25:00) Profile & Official Project SEKAI LIVE Mode",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0D0917",
+  "theme_color": "#0D0917",
+  "icons": [
+    {
+      "src": "assets/members/kanade.webp",
+      "sizes": "256x256",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -2809,6 +2809,15 @@ body.live-active .niigo-vertical-mark {
   line-height: 1.5;
   color: rgba(236, 232, 255, 0.74);
 }
+.lrg-ios-tip {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(168, 238, 255, 0.84);
+}
+.lrg-ios-tip strong { color: #FFFFFF; }
 
 /* Mobile Landscape LIVE Optimization (Phones 568-932px wide, 320-500px tall) */
 @media (max-height: 520px), (max-width: 780px) {

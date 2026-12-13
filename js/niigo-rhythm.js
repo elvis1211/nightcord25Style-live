@@ -800,11 +800,7 @@
       if (rotateFsBtn) {
         rotateFsBtn.addEventListener("click", async () => {
           this.unlockLiveAudioForMobile();
-          try {
-            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-              await document.documentElement.requestFullscreen();
-            }
-          } catch {}
+          await this.requestLiveFullscreen(true);
           try {
             if (screen.orientation && typeof screen.orientation.lock === "function") {
               await screen.orientation.lock("landscape");
@@ -1346,6 +1342,55 @@
       }
     }
 
+    isMobileDevice() {
+      const isCoarse = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      return isCoarse || Math.min(window.innerWidth, window.innerHeight) <= 920;
+    }
+
+    isIosBrowserTab() {
+      const ua = navigator.userAgent || "";
+      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = Boolean(window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches));
+      return isIos && !isStandalone;
+    }
+
+    requestLiveFullscreen(force = false) {
+      if (!force && !this.isMobileDevice()) return Promise.resolve();
+      const el = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) return Promise.resolve();
+      try {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (typeof req === "function") {
+          const res = req.call(el, { navigationUI: "hide" });
+          if (res && typeof res.then === "function") {
+            return res.then(() => {
+              try {
+                if (screen.orientation && typeof screen.orientation.lock === "function") {
+                  screen.orientation.lock("landscape").catch(() => {});
+                }
+              } catch {}
+            }).catch(() => {});
+          }
+        }
+      } catch {}
+      // Nudge mobile Safari to collapse its address bar if fullscreen API is unavailable
+      try { window.scrollTo(0, 1); } catch {}
+      return Promise.resolve();
+    }
+
+    exitLiveFullscreen() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) return;
+      try {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (typeof exitFn === "function") {
+          const p = exitFn.call(document);
+          if (p && p.catch) p.catch(() => {});
+        }
+      } catch {}
+    }
+
     unlockLiveAudioForMobile() {
       // Synchronously prime liveAudio inside user tap so iOS Safari allows play() after async chart fetch or rotation!
       if (this._liveAudioUnlocked) return;
@@ -1377,6 +1422,8 @@
       this.runToken = (this.runToken || 0) + 1;
       this._needsLiveAudioTapResume = false;
       this._liveAudioErrUrl = "";
+      // Request fullscreen synchronously inside the PLAY tap gesture on mobile so browser chrome hides automatically!
+      this.requestLiveFullscreen(false);
       this.track = this.audioEngine.getCurrentTrack();
       this.unitSnapshot = this.getUnitInfo();
       if (!isRetry) {
@@ -1500,6 +1547,11 @@
       window.addEventListener("keyup", this._onKeyUp);
       window.addEventListener("resize", this._onResize);
       window.addEventListener("orientationchange", this._onResize);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", this._onResize);
+      }
+      const iosTip = document.getElementById("lrg-ios-tip");
+      if (iosTip) iosTip.hidden = !this.isIosBrowserTab();
 
       // Gate mobile portrait BEFORE launching live audio & YouTube MV!
       if (this.syncOrientationGate()) {
@@ -1608,6 +1660,7 @@
       }
 
       // Now in Landscape!
+      try { window.scrollTo(0, 1); } catch {}
       if (this.rotateBlocked) {
         this.rotateBlocked = false;
         if (gate) gate.hidden = true;
@@ -1643,12 +1696,19 @@
       window.removeEventListener("keyup", this._onKeyUp);
       window.removeEventListener("resize", this._onResize);
       window.removeEventListener("orientationchange", this._onResize);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener("resize", this._onResize);
+      }
 
       const gate = document.getElementById("live-rotate-gate");
       if (gate) gate.hidden = true;
       const overlay = document.getElementById("sekai-live-overlay");
       if (overlay) overlay.hidden = true;
       document.body.classList.remove("live-active");
+
+      if (restoreBgm) {
+        this.exitLiveFullscreen();
+      }
 
       try {
         if (screen.orientation && typeof screen.orientation.unlock === "function") {
@@ -1702,8 +1762,9 @@
 
     resizeCanvas() {
       if (!this.canvas || !this.ctx) return;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const vv = window.visualViewport;
+      const w = Math.round((vv && vv.width) || window.innerWidth);
+      const h = Math.round((vv && vv.height) || window.innerHeight);
       this.canvas.width = Math.floor(w * this.dpr);
       this.canvas.height = Math.floor(h * this.dpr);
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
