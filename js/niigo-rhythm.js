@@ -858,7 +858,7 @@
 
         this.canvas.addEventListener("pointerdown", (e) => {
           if (!this.active || this.paused) return;
-          if (this._needsLiveAudioTapResume && this.liveAudio && this.liveAudio.paused) {
+          if (this.audioStartedForRun && this.liveAudio && this.liveAudio.paused && !this.rotateBlocked) {
             this._needsLiveAudioTapResume = false;
             this.tryStartLiveAudioAtCurrentElapsed(this.runToken);
           }
@@ -952,6 +952,15 @@
         miniUnit.innerHTML = unit.cards.map((c) =>
           `<img class="lp-unit-av" src="${c.thumbUrl}" alt="${escapeHtml(c.title)}" title="${escapeHtml(c.charJp)} — ${escapeHtml(c.title)}" />`
         ).join("");
+      }
+      // Warm up liveAudio metadata in the background when browsing 05 LIVE (after mobile unlock)
+      if (!this.active && !this.loading && this._liveAudioUnlocked && tr) {
+        const rawUrl = tr.liveUrl || tr.url;
+        const targetSrc = (rawUrl && this.liveBlobCache.get(rawUrl)) || rawUrl;
+        if (targetSrc && (!this.liveAudio.src || (!this.liveAudio.src.endsWith(targetSrc) && this.liveAudio.src !== targetSrc))) {
+          this.liveAudio.src = targetSrc;
+          this.liveAudio.load();
+        }
       }
     }
 
@@ -1392,22 +1401,34 @@
     }
 
     unlockLiveAudioForMobile() {
-      // Synchronously prime liveAudio inside user tap so iOS Safari allows play() after async chart fetch or rotation!
-      if (this._liveAudioUnlocked) return;
+      // Unlock liveAudio instantaneously (<1ms, zero network wait!) using a 44-byte inline silent WAV inside a user tap.
+      // Never mutates liveAudio.muted=true on a real song, eliminating first-song silent race conditions on iOS Safari!
+      if (this._liveAudioUnlocked || this.active) return;
+      const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
       try {
-        const prevMuted = this.liveAudio.muted;
-        this.liveAudio.muted = true;
+        this.liveAudio.muted = false;
+        this.liveAudio.volume = 0.01;
+        this.liveAudio.src = SILENT_WAV;
         const p = this.liveAudio.play();
         if (p && p.then) {
           p.then(() => {
             this._liveAudioUnlocked = true;
-            if (!this.audioStartedForRun || this.paused || this.rotateBlocked) {
-              try { this.liveAudio.pause(); } catch {}
+            try { this.liveAudio.pause(); } catch {}
+            this.liveAudio.muted = this.audioEngine ? this.audioEngine.isMuted : false;
+            this.liveAudio.volume = (this.audioEngine && !this.audioEngine.isMuted) ? Math.min(0.85, this.audioEngine.volume) : 0;
+            // If user is already on 05 LIVE prep screen, immediately preload the selected song's metadata!
+            if (!this.active && !this.loading && this.audioEngine) {
+              const tr = this.audioEngine.getCurrentTrack();
+              const rawUrl = tr && (tr.liveUrl || tr.url);
+              const targetSrc = (rawUrl && this.liveBlobCache.get(rawUrl)) || rawUrl;
+              if (targetSrc) {
+                this.liveAudio.src = targetSrc;
+                this.liveAudio.load();
+              }
             }
-            this.liveAudio.muted = this.audioEngine ? this.audioEngine.isMuted : prevMuted;
-          }).catch(() => {
-            this.liveAudio.muted = prevMuted;
-          });
+          }).catch(() => {});
+        } else {
+          this._liveAudioUnlocked = true;
         }
       } catch {}
     }
@@ -1421,6 +1442,7 @@
       this.finished = false;
       this.runToken = (this.runToken || 0) + 1;
       this._needsLiveAudioTapResume = false;
+      this._audioWaitSec = 0;
       this._liveAudioErrUrl = "";
       // Request fullscreen synchronously inside the PLAY tap gesture on mobile so browser chrome hides automatically!
       this.requestLiveFullscreen(false);
@@ -1431,18 +1453,53 @@
       }
       this.fillerSec = typeof this.track.fillerSec === "number" ? this.track.fillerSec : 9.0;
 
-      // Immediately set liveAudio.src and prime inside the tap gesture BEFORE async chart fetch (required for iOS Safari!)
+      // Prepare liveAudio src BEFORE async chart fetch; if not yet unlocked (e.g. intro disabled), unlock cleanly right inside PLAY tap
       const rawLiveUrl = this.track.liveUrl || this.track.url;
       const preLiveSrc = (rawLiveUrl && this.liveBlobCache.get(rawLiveUrl)) || rawLiveUrl;
-      const sameSrc = Boolean(preLiveSrc && this.liveAudio.src && (this.liveAudio.src === preLiveSrc || this.liveAudio.src.endsWith(preLiveSrc)));
-      if (preLiveSrc && (!sameSrc || this.liveAudio.error)) {
-        this.liveAudio.src = preLiveSrc;
-        this.liveAudio.load();
-      } else if (this.liveAudio.ended) {
-        try { this.liveAudio.currentTime = 0; } catch {}
-        this.liveAudio.load();
+      if (!this._liveAudioUnlocked) {
+        const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        try {
+          this.liveAudio.muted = false;
+          this.liveAudio.volume = 0.01;
+          this.liveAudio.src = SILENT_WAV;
+          const up = this.liveAudio.play();
+          if (up && up.then) {
+            up.then(() => {
+              this._liveAudioUnlocked = true;
+              try { this.liveAudio.pause(); } catch {}
+              if (preLiveSrc && this.liveAudio.src !== preLiveSrc && !this.liveAudio.src.endsWith(preLiveSrc)) {
+                this.liveAudio.src = preLiveSrc;
+                this.liveAudio.load();
+              }
+            }).catch(() => {
+              if (preLiveSrc) {
+                this.liveAudio.src = preLiveSrc;
+                this.liveAudio.load();
+              }
+            });
+          } else {
+            this._liveAudioUnlocked = true;
+            if (preLiveSrc) {
+              this.liveAudio.src = preLiveSrc;
+              this.liveAudio.load();
+            }
+          }
+        } catch {
+          if (preLiveSrc) {
+            this.liveAudio.src = preLiveSrc;
+            this.liveAudio.load();
+          }
+        }
+      } else {
+        const sameSrc = Boolean(preLiveSrc && this.liveAudio.src && (this.liveAudio.src === preLiveSrc || this.liveAudio.src.endsWith(preLiveSrc)));
+        if (preLiveSrc && (!sameSrc || this.liveAudio.error)) {
+          this.liveAudio.src = preLiveSrc;
+          this.liveAudio.load();
+        } else if (this.liveAudio.ended) {
+          try { this.liveAudio.currentTime = 0; } catch {}
+          this.liveAudio.load();
+        }
       }
-      this.unlockLiveAudioForMobile();
 
       // Decode real Project SEKAI SFX MP3 buffers in parallel with chart loading!
       this.audioEngine.ensureContext();
@@ -1583,7 +1640,8 @@
     }
 
     tryStartLiveAudioAtCurrentElapsed(token) {
-      if (!this.active || this.paused || this.rotateBlocked || token !== this.runToken) return;
+      if (!this.active || this.paused || this.rotateBlocked || token !== this.runToken) return false;
+      if (this._livePlayInFlight) return false;
       const targetAt = Math.max(0, this.elapsed + this.fillerSec);
       const dur = this.liveAudio.duration;
       const durValid = Number.isFinite(dur) && dur > targetAt + 5;
@@ -1595,26 +1653,34 @@
       }
       this.liveAudio.muted = this.audioEngine ? this.audioEngine.isMuted : false;
       this.liveAudio.volume = (this.audioEngine && !this.audioEngine.isMuted) ? Math.min(0.85, this.audioEngine.volume) : 0;
+      this._livePlayInFlight = true;
       const p = this.liveAudio.play();
       if (p && p.then) {
         p.then(() => {
+          this._livePlayInFlight = false;
           if (!this.active || this.paused || this.rotateBlocked || token !== this.runToken) {
             try { this.liveAudio.pause(); } catch {}
             return;
           }
+          this.liveAudio.muted = this.audioEngine ? this.audioEngine.isMuted : false;
+          this.liveAudio.volume = (this.audioEngine && !this.audioEngine.isMuted) ? Math.min(0.85, this.audioEngine.volume) : 0;
           if (!this.liveAudio.ended) {
             this.audioReady = true;
             this._needsLiveAudioTapResume = false;
           }
         }).catch(() => {
+          this._livePlayInFlight = false;
           if (token === this.runToken) {
             this.audioReady = false;
             this._needsLiveAudioTapResume = true;
           }
         });
-      } else if (!this.liveAudio.ended) {
-        this.audioReady = true;
-        this._needsLiveAudioTapResume = false;
+      } else {
+        this._livePlayInFlight = false;
+        if (!this.liveAudio.ended) {
+          this.audioReady = true;
+          this._needsLiveAudioTapResume = false;
+        }
       }
       return true;
     }
@@ -1686,6 +1752,7 @@
       this.rotateBlocked = false;
       this.audioStartedForRun = false;
       this.audioReady = false;
+      this._livePlayInFlight = false;
       this._needsLiveAudioTapResume = false;
       this.stopHoldLoops();
       this.stopLiveMv();
@@ -2189,6 +2256,10 @@
         } else {
           this.elapsed = audioElapsed;
         }
+      } else if (this.audioStartedForRun && !this.audioReady && this.elapsed >= -0.35 && (this._audioWaitSec || 0) < 2.0 && this.liveAudio && !this.liveAudio.error) {
+        // Hold briefly near the end of lead-in while first MP3 buffer finishes so notes never rush ahead silently!
+        this._audioWaitSec = (this._audioWaitSec || 0) + dt;
+        this.tryStartLiveAudioAtCurrentElapsed(this.runToken);
       } else {
         this.elapsed += dt;
       }

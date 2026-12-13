@@ -989,7 +989,10 @@
         sec.classList.toggle("active", on);
       });
       $("ws-feed").scrollTop = 0;
-      if (chId === "live" && rhythmLive) rhythmLive.syncPrepUI();
+      if (chId === "live" && rhythmLive) {
+        if (playSfx) rhythmLive.unlockLiveAudioForMobile?.();
+        rhythmLive.syncPrepUI();
+      }
     }
     document.querySelectorAll(".ntab").forEach((btn) => btn.addEventListener("click", () => switchChannel(btn.dataset.channel, true)));
 
@@ -1350,6 +1353,7 @@
       state.introDismissed = true;
       audioEngine.unlockForMobile?.();
       audioEngine.play();
+      if (rhythmLive) rhythmLive.unlockLiveAudioForMobile?.();
       audioEngine.playChime([523.25, 659.25, 783.99], 0.22, 0.03);
       syncAudioUI();
       intro.classList.add("dismissed");
