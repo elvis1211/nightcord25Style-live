@@ -574,15 +574,20 @@
           this.liveAudio.src = blobUrl;
           this.liveAudio.load();
           if (this.active && !this.paused && !this.rotateBlocked && this.audioStartedForRun) {
-            const targetAt = Math.max(0, this.elapsed + this.fillerSec);
-            const startPlay = () => {
-              if (!this.active || this.paused || this.rotateBlocked) return;
-              try { this.liveAudio.currentTime = targetAt; } catch {}
-              const p = this.liveAudio.play();
-              if (p && p.catch) p.catch(() => {});
+            const tok = this.runToken;
+            const onBlobReady = () => {
+              if (!this.active || this.paused || this.rotateBlocked || tok !== this.runToken) return;
+              if (this.tryStartLiveAudioAtCurrentElapsed(tok)) {
+                this.liveAudio.removeEventListener("loadedmetadata", onBlobReady);
+                this.liveAudio.removeEventListener("durationchange", onBlobReady);
+                this.liveAudio.removeEventListener("canplay", onBlobReady);
+              }
             };
-            if (this.liveAudio.readyState >= 1) startPlay();
-            else this.liveAudio.addEventListener("loadedmetadata", startPlay, { once: true });
+            if (!this.tryStartLiveAudioAtCurrentElapsed(tok)) {
+              this.liveAudio.addEventListener("loadedmetadata", onBlobReady);
+              this.liveAudio.addEventListener("durationchange", onBlobReady);
+              this.liveAudio.addEventListener("canplay", onBlobReady);
+            }
           }
         };
         if (cached) { applyBlob(cached); return; }
@@ -857,6 +862,10 @@
 
         this.canvas.addEventListener("pointerdown", (e) => {
           if (!this.active || this.paused) return;
+          if (this._needsLiveAudioTapResume && this.liveAudio && this.liveAudio.paused) {
+            this._needsLiveAudioTapResume = false;
+            this.tryStartLiveAudioAtCurrentElapsed(this.runToken);
+          }
           const sl = subLaneFromX(e.clientX);
           if (sl < 0) return;
           const col = Math.min(5, Math.floor(sl / 2));
@@ -1365,6 +1374,8 @@
 
       this.loading = true;
       this.finished = false;
+      this.runToken = (this.runToken || 0) + 1;
+      this._needsLiveAudioTapResume = false;
       this._liveAudioErrUrl = "";
       this.track = this.audioEngine.getCurrentTrack();
       this.unitSnapshot = this.getUnitInfo();
@@ -1374,9 +1385,14 @@
       this.fillerSec = typeof this.track.fillerSec === "number" ? this.track.fillerSec : 9.0;
 
       // Immediately set liveAudio.src and prime inside the tap gesture BEFORE async chart fetch (required for iOS Safari!)
-      const preLiveSrc = this.track.liveUrl || this.track.url;
-      if (preLiveSrc && (!this.liveAudio.src || !this.liveAudio.src.endsWith(preLiveSrc))) {
+      const rawLiveUrl = this.track.liveUrl || this.track.url;
+      const preLiveSrc = (rawLiveUrl && this.liveBlobCache.get(rawLiveUrl)) || rawLiveUrl;
+      const sameSrc = Boolean(preLiveSrc && this.liveAudio.src && (this.liveAudio.src === preLiveSrc || this.liveAudio.src.endsWith(preLiveSrc)));
+      if (preLiveSrc && (!sameSrc || this.liveAudio.error)) {
         this.liveAudio.src = preLiveSrc;
+        this.liveAudio.load();
+      } else if (this.liveAudio.ended) {
+        try { this.liveAudio.currentTime = 0; } catch {}
         this.liveAudio.load();
       }
       this.unlockLiveAudioForMobile();
@@ -1445,7 +1461,8 @@
       // Pause profile BGM & start official SEGA game-size MP3 cleanly at fillerSec - leadInSec!
       this.audioEngine.pause();
 
-      const liveAudioSrc = this.track.liveUrl || this.track.url;
+      const rawAfterChart = this.track.liveUrl || this.track.url;
+      const liveAudioSrc = (rawAfterChart && this.liveBlobCache.get(rawAfterChart)) || rawAfterChart;
       this.liveAudio.muted = this.audioEngine.isMuted;
       this.liveAudio.volume = this.audioEngine.isMuted ? 0 : Math.min(0.85, this.audioEngine.volume);
 
@@ -1464,7 +1481,8 @@
         } catch {}
       }
 
-      if (!this.liveAudio.src || !this.liveAudio.src.endsWith(liveAudioSrc)) {
+      const sameAfterChart = Boolean(liveAudioSrc && this.liveAudio.src && (this.liveAudio.src === liveAudioSrc || this.liveAudio.src.endsWith(liveAudioSrc)));
+      if (liveAudioSrc && (!sameAfterChart || this.liveAudio.error)) {
         this.liveAudio.src = liveAudioSrc;
         this.liveAudio.load();
       }
@@ -1512,19 +1530,60 @@
       return isCoarse || w <= 920;
     }
 
+    tryStartLiveAudioAtCurrentElapsed(token) {
+      if (!this.active || this.paused || this.rotateBlocked || token !== this.runToken) return;
+      const targetAt = Math.max(0, this.elapsed + this.fillerSec);
+      const dur = this.liveAudio.duration;
+      const durValid = Number.isFinite(dur) && dur > targetAt + 5;
+      if (this.liveAudio.readyState < 1 || !durValid) return false;
+      if (this.liveAudio.ended) {
+        try { this.liveAudio.currentTime = targetAt; } catch {}
+      } else if (Math.abs((this.liveAudio.currentTime || 0) - targetAt) > 0.25) {
+        try { this.liveAudio.currentTime = targetAt; } catch {}
+      }
+      this.liveAudio.muted = this.audioEngine ? this.audioEngine.isMuted : false;
+      this.liveAudio.volume = (this.audioEngine && !this.audioEngine.isMuted) ? Math.min(0.85, this.audioEngine.volume) : 0;
+      const p = this.liveAudio.play();
+      if (p && p.then) {
+        p.then(() => {
+          if (!this.active || this.paused || this.rotateBlocked || token !== this.runToken) {
+            try { this.liveAudio.pause(); } catch {}
+            return;
+          }
+          if (!this.liveAudio.ended) {
+            this.audioReady = true;
+            this._needsLiveAudioTapResume = false;
+          }
+        }).catch(() => {
+          if (token === this.runToken) {
+            this.audioReady = false;
+            this._needsLiveAudioTapResume = true;
+          }
+        });
+      } else if (!this.liveAudio.ended) {
+        this.audioReady = true;
+        this._needsLiveAudioTapResume = false;
+      }
+      return true;
+    }
+
     beginLiveMedia() {
       if (!this.active || this.audioStartedForRun) return;
       this.audioStartedForRun = true;
-      const startAt = this.startAudioAt;
-      const runPlay = () => {
-        if (!this.active || this.paused || this.rotateBlocked) return;
-        try { this.liveAudio.currentTime = startAt; } catch {}
-        const p = this.liveAudio.play();
-        this.audioReady = true;
-        if (p && p.catch) p.catch(() => {});
+      const token = this.runToken;
+      const onReady = () => {
+        if (!this.active || this.paused || this.rotateBlocked || token !== this.runToken) return;
+        if (this.tryStartLiveAudioAtCurrentElapsed(token)) {
+          this.liveAudio.removeEventListener("loadedmetadata", onReady);
+          this.liveAudio.removeEventListener("durationchange", onReady);
+          this.liveAudio.removeEventListener("canplay", onReady);
+        }
       };
-      if (this.liveAudio.readyState >= 1) runPlay();
-      else this.liveAudio.addEventListener("loadedmetadata", runPlay, { once: true });
+      if (!this.tryStartLiveAudioAtCurrentElapsed(token)) {
+        this.liveAudio.addEventListener("loadedmetadata", onReady);
+        this.liveAudio.addEventListener("durationchange", onReady);
+        this.liveAudio.addEventListener("canplay", onReady);
+      }
       this.prepareLiveMv(this.track ? (this.track.mv || null) : null);
     }
 
@@ -1567,11 +1626,14 @@
     }
 
     stopLive(restoreBgm = true) {
+      this.runToken = (this.runToken || 0) + 1;
       this.active = false;
       this.paused = false;
       this.finished = false;
       this.rotateBlocked = false;
       this.audioStartedForRun = false;
+      this.audioReady = false;
+      this._needsLiveAudioTapResume = false;
       this.stopHoldLoops();
       this.stopLiveMv();
       if (this.rafId) cancelAnimationFrame(this.rafId);
@@ -2051,8 +2113,21 @@
       if (!this.chart) return;
 
       // Sync master chart clock directly to the official SEGA MP3 minus fillerSec!
-      if (this.audioReady && !this.liveAudio.paused && Number.isFinite(this.liveAudio.currentTime)) {
-        this.elapsed = this.liveAudio.currentTime - this.fillerSec + (this.offsetMs / 1000);
+      if (
+        this.audioReady &&
+        !this.liveAudio.paused &&
+        !this.liveAudio.seeking &&
+        !this.liveAudio.ended &&
+        Number.isFinite(this.liveAudio.currentTime)
+      ) {
+        const audioElapsed = this.liveAudio.currentTime - this.fillerSec + (this.offsetMs / 1000);
+        if (this.elapsed < 2.0 && audioElapsed > 12.0) {
+          // Guard against iOS Safari stale currentTime right after seek/retry
+          try { this.liveAudio.currentTime = Math.max(0, this.elapsed + this.fillerSec); } catch {}
+          this.elapsed += dt;
+        } else {
+          this.elapsed = audioElapsed;
+        }
       } else {
         this.elapsed += dt;
       }
@@ -2307,8 +2382,11 @@
         prog.style.width = `${Math.max(0, Math.min(100, (this.elapsed / this.songDuration) * 100)).toFixed(2)}%`;
       }
 
-      // Finish Live -> Results
-      if (this.elapsed >= this.chart.lastNoteTime + 2.2 || (this.audioReady && this.liveAudio.ended)) {
+      // Finish Live -> Results (never allow premature iOS Safari `ended` before the end of the chart!)
+      const minFinishElapsed = Math.max(20, this.chart.lastNoteTime - 8);
+      const chartFinished = this.elapsed >= this.chart.lastNoteTime + 2.2;
+      const audioTrulyEnded = this.audioReady && this.liveAudio.ended && this.elapsed >= minFinishElapsed;
+      if (chartFinished || audioTrulyEnded) {
         this.stopHoldLoops();
         this.pauseLiveMv();
         this.showResults();
