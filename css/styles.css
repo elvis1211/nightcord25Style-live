@@ -3013,26 +3013,32 @@ body.live-active {
     left: 0;
     right: 0;
     height: auto;
-    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 7px;
     background: var(--glass-strong);
     border-bottom: 1px solid var(--line);
   }
-  .tb-left { margin-left: 0; max-width: calc(100vw - 88px); }
+  .tb-left { margin-left: 0; max-width: calc(100vw - 104px); }
   .tb-nav {
     order: 3;
     width: 100%;
-    justify-content: flex-start;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 3px;
+    overflow: visible;
   }
-  .tb-nav::-webkit-scrollbar { display: none; }
-  .ntab { flex-shrink: 0; padding: 6px 11px; font-size: 10px; }
+  .ntab {
+    justify-content: center;
+    padding: 6px 3px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    min-width: 0;
+  }
   .niigo-stage {
     position: relative;
     top: auto;
@@ -3040,23 +3046,42 @@ body.live-active {
     right: auto;
     bottom: auto;
     flex-direction: column;
-    padding: 14px max(12px, env(safe-area-inset-right)) 92px max(12px, env(safe-area-inset-left));
+    padding: 14px max(12px, env(safe-area-inset-right)) calc(144px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     gap: 14px;
     pointer-events: auto;
   }
   .niigo-panel { width: 100%; max-height: none; transform: none !important; }
   .niigo-voice-arc { width: 100%; align-items: stretch; }
   .va-orbs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; align-items: stretch; }
-  .vc-orb-btn { justify-content: space-between; text-align: left; flex-direction: row-reverse; padding: 6px 10px; gap: 8px; animation: none; }
+  .vc-orb-btn { justify-content: flex-end; gap: 10px; text-align: left; flex-direction: row-reverse; padding: 6px 10px; animation: none; }
   .vc-orb-ring { width: 42px; height: 42px; }
   .vc-orb-name { font-size: 12px; }
   .vc-orb-act { font-size: 8.5px; }
-  .lp-song-card { flex-wrap: wrap; gap: 10px; }
-  .lp-jacket { width: 64px; height: 64px; }
+  .lp-song-card { flex-wrap: nowrap; align-items: center; gap: 11px; }
+  .lp-jacket-box { width: 70px; height: 70px; }
   .lp-unit-strip { flex-direction: column; align-items: stretch; }
   .lp-start-btn { width: 100%; justify-content: center; padding: 12px 18px; }
-  .sekai-deck-5 { gap: 6px; }
+  .sekai-deck-5 { gap: 5px; }
+  .sk-star-img { width: 12px; height: 12px; margin-right: -1.5px; }
+  .sk-star-bd-img { height: 13px; }
+  .sk-lv-bar { height: 17px; padding: 0 4px; }
+  .sk-lv-txt { font-size: 8.5px; }
+  .sk-mastery-img { width: 17px; height: 17px; right: 1px; bottom: -1px; }
+  .unit-sel-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .unit-sel-info { min-width: 0; }
+  .unit-sel-actions { justify-content: flex-end; }
+  /* Compact mobile chibis perched cleanly above the bottom music pill */
+  .niigo-chibi-layer { z-index: 35; }
+  .chibi-body { width: 52px; height: 62px; }
+  .niigo-chibi[data-member="miku"] .chibi-body { width: 62px; }
+  .chibi-img { height: 54px; }
+  .chibi-shadow { width: 32px; height: 8px; }
+  .chibi-emo { left: 16px; bottom: 58px; font-size: 11px; }
+  .chibi-bubble { bottom: 68px; min-width: 130px; max-width: 185px; padding: 5px 8px; }
+  .cb-jp { font-size: 10px; }
+  .cb-vi { font-size: 9px; }
   .niigo-transport {
+    z-index: 45;
     bottom: max(10px, env(safe-area-inset-bottom));
     width: calc(100vw - 24px);
     max-width: 520px;
@@ -3065,12 +3090,15 @@ body.live-active {
   .niigo-credit { display: none; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
+  .ntab-n, .ntab-full-only { display: none; }
+  .ntab { font-size: 10px; padding: 6px 2px; }
   .va-orbs { grid-template-columns: 1fr; }
+  .vc-orb-btn { justify-content: flex-end; gap: 12px; }
   .lp-diff-row { flex-direction: column; align-items: stretch; gap: 8px; }
   .lp-diff-tabs { display: grid; grid-template-columns: repeat(4, 1fr); }
   .lp-diff-tabs .live-diff-pill { text-align: center; padding: 6px 4px; font-size: 9.5px; }
   .lp-toggles { justify-content: stretch; }
   .lp-toggles .live-toggle-pill { flex: 1; text-align: center; }
-  .tb-mood { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tb-mood { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

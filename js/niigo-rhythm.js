@@ -1118,23 +1118,34 @@
 
       if (!this.ytPlayer) {
         this.ytReady = false;
-        this.ytPlayer = new YT.Player("live-yt-player", {
-          width: "100%",
-          height: "100%",
-          videoId: mv.ytId,
-          playerVars: {
-            autoplay: 1,
-            controls: 0,
-            disablekb: 1,
-            fs: 0,
-            iv_load_policy: 3,
-            modestbranding: 1,
-            playsinline: 1,
-            rel: 0,
-            mute: 1,
-            start: Math.floor(startAt),
+        // Pre-create iframe with explicit strict-origin-when-cross-origin so YouTube embeds work even with page-level no-referrer (for sekai.best CDN)!
+        const mountEl = document.getElementById("live-yt-player");
+        if (mountEl && mountEl.tagName !== "IFRAME") {
+          const iframe = document.createElement("iframe");
+          iframe.id = "live-yt-player";
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+          iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+          iframe.setAttribute("allowfullscreen", "false");
+          iframe.width = "100%";
+          iframe.height = "100%";
+          const q = new URLSearchParams({
+            enablejsapi: "1",
+            autoplay: "1",
+            controls: "0",
+            disablekb: "1",
+            fs: "0",
+            iv_load_policy: "3",
+            modestbranding: "1",
+            playsinline: "1",
+            rel: "0",
+            mute: "1",
+            start: String(Math.floor(startAt)),
             origin: window.location.origin
-          },
+          });
+          iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(mv.ytId)}?${q.toString()}`;
+          mountEl.replaceWith(iframe);
+        }
+        this.ytPlayer = new YT.Player("live-yt-player", {
           events: {
             onReady: (ev) => {
               this.ytReady = true;

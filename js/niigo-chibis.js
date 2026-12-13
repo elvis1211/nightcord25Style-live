@@ -366,12 +366,22 @@
       const h = window.innerHeight;
 
       // Spread the 4 chibis naturally across the lower open stage floor
-      const startSlots = [
-        { x: w * 0.56, y: h * 0.86 },
-        { x: w * 0.65, y: h * 0.89 },
-        { x: w * 0.75, y: h * 0.85 },
-        { x: w * 0.84, y: h * 0.88 }
-      ];
+      // On mobile (<960px), keep chibis neatly perched along the bottom strip above the music bar so they never block UI cards!
+      const isMob = w < 960;
+      const mobY = Math.max(120, h - 76);
+      const startSlots = isMob
+        ? [
+            { x: w * 0.16, y: mobY },
+            { x: w * 0.39, y: mobY },
+            { x: w * 0.62, y: mobY },
+            { x: w * 0.84, y: mobY }
+          ]
+        : [
+            { x: w * 0.56, y: h * 0.86 },
+            { x: w * 0.65, y: h * 0.89 },
+            { x: w * 0.75, y: h * 0.85 },
+            { x: w * 0.84, y: h * 0.88 }
+          ];
 
       CHIBI_DEFS.forEach((def, idx) => {
         const slot = startSlots[idx % startSlots.length];
@@ -462,7 +472,7 @@
           const w = window.innerWidth;
           const h = window.innerHeight;
           const mx = w < 960 ? w * 0.5 : w * 0.69;
-          const my = h * 0.78;
+          const my = w < 960 ? Math.max(120, h - 76) : h * 0.78;
           this.mikuAgent = this.spawnAgent(EMPTY_MIKU_DEF, mx, my, 4, true);
         }
         // Promptly trigger an Empty SEKAI Miku interaction with the 25-ji members!
@@ -489,8 +499,8 @@
       const h = window.innerHeight;
       if (w < 960) {
         return {
-          x: 56 + Math.random() * Math.max(80, w - 112),
-          y: h - 78 - Math.random() * 54
+          x: 44 + Math.random() * Math.max(80, w - 88),
+          y: Math.max(120, h - 74 - Math.random() * 14)
         };
       }
       // Bias roaming toward the shared showcase stage so chibis naturally cross paths often!
@@ -660,8 +670,9 @@
 
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const mx = w < 960 ? (w * 0.5) : (w * 0.59 + Math.random() * (w * 0.22));
-      const my = h * 0.76 + Math.random() * (h * 0.12);
+      const isMob = w < 960;
+      const mx = isMob ? (w * 0.28 + Math.random() * (w * 0.44)) : (w * 0.59 + Math.random() * (w * 0.22));
+      const my = isMob ? Math.max(120, h - 76) : (h * 0.76 + Math.random() * (h * 0.12));
 
       // Every 3rd interaction -> Group Huddle (includes Empty SEKAI 5-member huddles with Miku)!
       const doGroup = this.interactionCount % 3 === 0;
@@ -713,17 +724,18 @@
       this.meetTimeout = 6.5;
 
       // Meet halfway between their current positions (clamped to open stage) so they gather fast!
-      const midX = Math.max(w < 960 ? 80 : w * 0.52, Math.min(w - 80, (a.x + b.x) * 0.5));
-      const midY = Math.max(h * 0.64, Math.min(h * 0.89, (a.y + b.y) * 0.5));
+      const midX = Math.max(isMob ? 64 : w * 0.52, Math.min(w - 64, (a.x + b.x) * 0.5));
+      const midY = isMob ? Math.max(120, h - 76) : Math.max(h * 0.64, Math.min(h * 0.89, (a.y + b.y) * 0.5));
       const leftA = a.x <= b.x;
+      const pairGap = isMob ? 30 : 42;
 
       a.followTarget = null;
       b.followTarget = null;
       a.state = "meet";
       b.state = "meet";
-      a.tx = midX + (leftA ? -42 : 42);
+      a.tx = midX + (leftA ? -pairGap : pairGap);
       a.ty = midY;
-      b.tx = midX + (leftA ? 42 : -42);
+      b.tx = midX + (leftA ? pairGap : -pairGap);
       b.ty = midY;
     }
 
