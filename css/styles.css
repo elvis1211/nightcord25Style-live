@@ -1774,7 +1774,7 @@ body[data-sekai="empty"] .sekai-unit-folder {
 .vb-jp { margin-top: 2px; font-family: var(--font-serif); font-size: 13px; color: var(--ink); line-height: 1.44; }
 .vb-vi { margin-top: 2px; font-size: 11px; color: var(--ink-dim); font-style: italic; }
 .vb-actions { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
-.vb-next, .vb-close { border-radius: 50%; background: none; border: 1px solid transparent; color: var(--ink-muted); cursor: pointer; font-size: 12px; width: 24px; height: 24px; display: grid; place-items: center; }
+.vb-next, .vb-close { padding: 0; line-height: 0; border-radius: 50%; background: none; border: 1px solid transparent; color: var(--ink-muted); cursor: pointer; font-size: 12px; width: 24px; height: 24px; display: grid; place-items: center; }
 .vb-next:hover, .vb-close:hover { color: var(--ink); border-color: var(--line-strong); }
 
 /* ---------- 7.5 Official Roaming 25-ji Area Chibis ---------- */
@@ -1963,6 +1963,8 @@ body[data-sekai="empty"] .chibi-shadow {
 .tr-btn {
   width: 23px;
   height: 23px;
+  padding: 0;
+  line-height: 0;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -1973,6 +1975,7 @@ body[data-sekai="empty"] .chibi-shadow {
   cursor: pointer;
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
+.tr-btn svg { display: block; }
 .tr-btn:hover { border-color: var(--mood); transform: scale(1.06); }
 .tr-btn-play { width: 25px; height: 25px; background: var(--mood); border-color: var(--mood); color: #fff; }
 
@@ -2127,6 +2130,9 @@ body[data-sekai="empty"] .chibi-shadow {
 .lp-artist { margin-top: 2px; font-size: 11px; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-song-nav { margin-top: 8px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .lp-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
@@ -2137,6 +2143,7 @@ body[data-sekai="empty"] .chibi-shadow {
   font-weight: 700;
   cursor: pointer;
 }
+.lp-mini-btn svg { display: block; flex-shrink: 0; }
 .lp-mini-btn:hover { border-color: var(--mood); background: var(--mood-soft); }
 .lp-lv-chip {
   padding: 3px 10px;
