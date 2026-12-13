@@ -977,6 +977,8 @@
       this.audioEl = document.createElement("audio");
       this.audioEl.preload = "auto";
       this.audioEl.playsInline = true;
+      this.audioEl.setAttribute("playsinline", "");
+      this.audioEl.setAttribute("webkit-playsinline", "");
       this.audioEl.volume = this.volume;
       this.blobUrlCache = new Map();
       this.loadedTrackUrl = "";
@@ -1015,11 +1017,22 @@
         }
       });
       this.audioEl.addEventListener("error", () => {
-        if (!this.wantPlay || this.isLoadingTrack) return;
+        if (this.isLoadingTrack) return;
         const tr = this.getCurrentTrack();
-        if (!this._retryAfterError && tr && tr.url) {
+        if (!tr || !tr.url) return;
+        // Fallback for iOS Safari AVFoundation ignoring <meta name="referrer" content="no-referrer">:
+        // fetch() with explicit referrerPolicy:"no-referrer" + CORS cleanly bypasses CDN 403!
+        if (!this._retryAfterError && !this.isLocalAudioUrl(tr.url)) {
           this._retryAfterError = true;
-          this.loadTrackSource(tr.url, true);
+          this.loadRemoteViaNoReferrerBlob(tr.url, this.wantPlay);
+          return;
+        }
+        if (this.wantPlay && !this._fallbackTried) {
+          this._fallbackTried = true;
+          const localIdx = this.playlist.findIndex((t) => t && this.isLocalAudioUrl(t.url));
+          if (localIdx >= 0 && localIdx !== this.trackIndex) {
+            this.selectTrack(localIdx, true);
+          }
         }
       });
       this.audioEl.addEventListener("ended", () => {
@@ -1040,10 +1053,65 @@
       return Boolean(url) && !/^https?:\/\//i.test(url) && !/^blob:/i.test(url);
     }
 
+    needsLocalBlobForSeek(url) {
+      if (!this.isLocalAudioUrl(url)) return false;
+      const h = (window.location && window.location.hostname) || "";
+      return h === "127.0.0.1" || h === "localhost" || h === "";
+    }
+
+    loadRemoteViaNoReferrerBlob(url, autoPlay = false) {
+      if (!url) return;
+      const token = ++this.trackLoadToken;
+      this.isLoadingTrack = true;
+      this.wantPlay = Boolean(autoPlay);
+      const cached = this.blobUrlCache.get(url);
+      if (cached) {
+        this.audioEl.src = cached;
+        this.audioEl.load();
+        this.isLoadingTrack = false;
+        if (this.wantPlay) this.play(true);
+        return;
+      }
+      fetch(url, { referrerPolicy: "no-referrer" })
+        .then((res) => (res.ok ? res.blob() : null))
+        .then((blob) => {
+          if (token !== this.trackLoadToken) return;
+          if (!blob) {
+            this.isLoadingTrack = false;
+            return;
+          }
+          const blobUrl = URL.createObjectURL(blob);
+          this.blobUrlCache.set(url, blobUrl);
+          this.audioEl.src = blobUrl;
+          this.audioEl.load();
+          this.isLoadingTrack = false;
+          if (this.wantPlay) this.play(true);
+        })
+        .catch(() => {
+          if (token === this.trackLoadToken) this.isLoadingTrack = false;
+        });
+    }
+
+    unlockForMobile() {
+      this.ensureContext();
+      if (this._mobileUnlocked) return;
+      this._mobileUnlocked = true;
+      // Only prime silently if play() isn't about to run immediately
+      try {
+        if (!this.audioEl.src && this.playlist.length) {
+          this.audioEl.src = this.playlist[this.trackIndex].url;
+        }
+      } catch {
+        this._mobileUnlocked = false;
+      }
+    }
+
     loadTrackSource(url, autoPlay = false, resumeAtSec = 0) {
       if (!url) return;
       const token = ++this.trackLoadToken;
       this.loadedTrackUrl = url;
+      this._retryAfterError = false;
+      this._fallbackTried = false;
       this.wantPlay = Boolean(autoPlay);
       this.isLoadingTrack = true;
       this._pendingResumeSec = (Number.isFinite(resumeAtSec) && resumeAtSec > 0.25) ? resumeAtSec : null;
@@ -1067,8 +1135,9 @@
         if (this.wantPlay) this.play(true);
       };
 
-      // Local MP3 -> cached Blob URL guarantees 100% instant seeking on EVERY server (including python -m http.server!)
-      if (this.isLocalAudioUrl(url)) {
+      // Only convert local MP3 -> Blob URL on localhost (python -m http.server lacks HTTP 206 Range).
+      // On HTTPS hosts like GitHub Pages, assign src synchronously so iOS Safari streams & plays inside the tap gesture!
+      if (this.needsLocalBlobForSeek(url)) {
         const cached = this.blobUrlCache.get(url);
         if (cached) {
           assignAndPlay(cached);
@@ -1149,6 +1218,11 @@
           if (!this.wantPlay) {
             this.isPlaying = false;
             this.onPlayStateChange(false);
+            return;
+          }
+          if (err && err.name === "NotAllowedError") {
+            // Browser/iOS Safari blocked autoplay -> mark unlocked false so next tap immediately starts audio!
+            this._mobileUnlocked = false;
             return;
           }
           if (!fromLoad && err && err.name !== "AbortError" && !this._retryAfterError && tr && tr.url) {

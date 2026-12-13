@@ -1343,17 +1343,30 @@
     setInterval(tickProgress, 250);
     tickProgress();
 
-    // Intro Splash
+    // Intro Splash + iOS Safari Audio Gesture Unlock
     const intro = $("intro-splash");
     function enterSite() {
       if (state.introDismissed) return;
       state.introDismissed = true;
+      audioEngine.unlockForMobile?.();
       audioEngine.play();
       audioEngine.playChime([523.25, 659.25, 783.99], 0.22, 0.03);
       syncAudioUI();
       intro.classList.add("dismissed");
       setTimeout(() => { intro.hidden = true; }, 480);
     }
+    // Safety fallback for iOS Safari: if audio was blocked before gesture, resume on the very next tap!
+    const resumeAudioOnGesture = () => {
+      if (!state.introDismissed) return;
+      if (document.body.classList.contains("live-active")) return;
+      if (audioEngine.wantPlay && audioEngine.audioEl && audioEngine.audioEl.paused && !audioEngine.isLoadingTrack) {
+        audioEngine.unlockForMobile?.();
+        audioEngine.play();
+        syncAudioUI();
+      }
+    };
+    window.addEventListener("pointerdown", resumeAudioOnGesture, { passive: true });
+    window.addEventListener("touchend", resumeAudioOnGesture, { passive: true });
     if (themeCfg.enableIntroSplash === false) {
       state.introDismissed = true;
       intro.hidden = true;

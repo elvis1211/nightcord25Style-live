@@ -560,6 +560,42 @@
       this.liveAudio = document.createElement("audio");
       this.liveAudio.preload = "auto";
       this.liveAudio.playsInline = true;
+      this.liveAudio.setAttribute("playsinline", "");
+      this.liveAudio.setAttribute("webkit-playsinline", "");
+      this.liveBlobCache = new Map();
+      this._liveAudioErrUrl = "";
+      this.liveAudio.addEventListener("error", () => {
+        const rawUrl = this.track ? (this.track.liveUrl || this.track.url) : "";
+        if (!rawUrl || !/^https?:\/\//i.test(rawUrl) || this._liveAudioErrUrl === rawUrl) return;
+        this._liveAudioErrUrl = rawUrl;
+        const cached = this.liveBlobCache.get(rawUrl);
+        const applyBlob = (blobUrl) => {
+          if (!this.track || (this.track.liveUrl || this.track.url) !== rawUrl) return;
+          this.liveAudio.src = blobUrl;
+          this.liveAudio.load();
+          if (this.active && !this.paused && !this.rotateBlocked && this.audioStartedForRun) {
+            const targetAt = Math.max(0, this.elapsed + this.fillerSec);
+            const startPlay = () => {
+              if (!this.active || this.paused || this.rotateBlocked) return;
+              try { this.liveAudio.currentTime = targetAt; } catch {}
+              const p = this.liveAudio.play();
+              if (p && p.catch) p.catch(() => {});
+            };
+            if (this.liveAudio.readyState >= 1) startPlay();
+            else this.liveAudio.addEventListener("loadedmetadata", startPlay, { once: true });
+          }
+        };
+        if (cached) { applyBlob(cached); return; }
+        fetch(rawUrl, { referrerPolicy: "no-referrer" })
+          .then((r) => (r.ok ? r.blob() : null))
+          .then((blob) => {
+            if (!blob) return;
+            const blobUrl = URL.createObjectURL(blob);
+            this.liveBlobCache.set(rawUrl, blobUrl);
+            applyBlob(blobUrl);
+          })
+          .catch(() => {});
+      });
 
       // Official YouTube IFrame MV Background Player (always muted; audio stays 100% locked to SEGA MP3!)
       this.ytApiPromise = null;
@@ -758,6 +794,7 @@
       const rotateExitBtn = document.getElementById("live-rotate-exit-btn");
       if (rotateFsBtn) {
         rotateFsBtn.addEventListener("click", async () => {
+          this.unlockLiveAudioForMobile();
           try {
             if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
               await document.documentElement.requestFullscreen();
@@ -1300,6 +1337,27 @@
       }
     }
 
+    unlockLiveAudioForMobile() {
+      // Synchronously prime liveAudio inside user tap so iOS Safari allows play() after async chart fetch or rotation!
+      if (this._liveAudioUnlocked) return;
+      try {
+        const prevMuted = this.liveAudio.muted;
+        this.liveAudio.muted = true;
+        const p = this.liveAudio.play();
+        if (p && p.then) {
+          p.then(() => {
+            this._liveAudioUnlocked = true;
+            if (!this.audioStartedForRun || this.paused || this.rotateBlocked) {
+              try { this.liveAudio.pause(); } catch {}
+            }
+            this.liveAudio.muted = this.audioEngine ? this.audioEngine.isMuted : prevMuted;
+          }).catch(() => {
+            this.liveAudio.muted = prevMuted;
+          });
+        }
+      } catch {}
+    }
+
     async startLive(isRetry = false) {
       if (!this.audioEngine || this.loading) return;
       const overlay = document.getElementById("sekai-live-overlay");
@@ -1307,12 +1365,21 @@
 
       this.loading = true;
       this.finished = false;
+      this._liveAudioErrUrl = "";
       this.track = this.audioEngine.getCurrentTrack();
       this.unitSnapshot = this.getUnitInfo();
       if (!isRetry) {
         this.wasBgmPlaying = Boolean(this.audioEngine.isPlaying || this.audioEngine.wantPlay);
       }
       this.fillerSec = typeof this.track.fillerSec === "number" ? this.track.fillerSec : 9.0;
+
+      // Immediately set liveAudio.src and prime inside the tap gesture BEFORE async chart fetch (required for iOS Safari!)
+      const preLiveSrc = this.track.liveUrl || this.track.url;
+      if (preLiveSrc && (!this.liveAudio.src || !this.liveAudio.src.endsWith(preLiveSrc))) {
+        this.liveAudio.src = preLiveSrc;
+        this.liveAudio.load();
+      }
+      this.unlockLiveAudioForMobile();
 
       // Decode real Project SEKAI SFX MP3 buffers in parallel with chart loading!
       this.audioEngine.ensureContext();
@@ -1399,8 +1466,8 @@
 
       if (!this.liveAudio.src || !this.liveAudio.src.endsWith(liveAudioSrc)) {
         this.liveAudio.src = liveAudioSrc;
+        this.liveAudio.load();
       }
-      this.liveAudio.load();
 
       overlay.hidden = false;
       document.body.classList.add("live-active");
