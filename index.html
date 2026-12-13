@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Your Name // 25時、ナイトコードで。</title>
+  <meta name="description" content="25時、ナイトコードで。(Nightcord at 25:00) Poetic Fractured-Glass & Empty SEKAI Profile." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 60,56 4,56' fill='%23161022' stroke='%23DDAACC' stroke-width='3'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='serif' font-weight='700' font-size='19' fill='%23F4EEFF'%3E25%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
+</head>
+<body data-sekai="nightcord" data-member="kanade">
+  <!-- 1. Full-Bleed Dynamic Official 4★ Showcase Stage + Empty SEKAI Rift -->
+  <div class="niigo-backdrop" aria-hidden="true">
+    <div id="niigo-stage-art" class="niigo-stage-art" style="background-image:url('assets/kanade-card.webp?v=2')"></div>
+    <div class="niigo-empty-void"></div>
+    <div class="niigo-veil"></div>
+    <canvas id="nc-ambient-canvas"></canvas>
+  </div>
+
+  <!-- 2. Giant Poetic Vertical Japanese Calligraphy Watermark -->
+  <div class="niigo-vertical-mark" aria-hidden="true">
+    <span class="vm-main" id="vm-main">二十五時、ナイトコードで。</span>
+    <span class="vm-sub" id="vm-sub">NIGHTCORD AT 25:00 // SOUND OF SOLITUDE</span>
+  </div>
+
+  <!-- 3. Blinding Pale-Lavender Flash when Playing "Untitled" -->
+  <div id="sekai-flash" class="sekai-flash" aria-hidden="true"></div>
+
+  <!-- 4. Minimalist Poetic 25:00 Boot Splash -->
+  <div id="intro-splash" class="nc-intro" role="dialog" aria-label="Enter Nightcord at 25:00">
+    <div class="nc-intro-inner">
+      <div class="nc-intro-prism" aria-hidden="true">△</div>
+      <div class="nc-intro-time" id="intro-clock">25:00:00</div>
+      <h1 class="nc-intro-jp">25時、ナイトコードで。</h1>
+      <p class="nc-intro-sub">A MELODY FOR THOSE WHO CANNOT SLEEP — 4 MEMBERS IN CALL</p>
+      <button id="intro-enter-btn" class="nc-intro-btn" type="button">
+        <span>JOIN 25:00 // 接続する</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. Top Architectural Glass Navigation Strip -->
+  <header class="niigo-topbar">
+    <div class="tb-left">
+      <span class="tb-pulse"></span>
+      <span class="tb-clock" id="hud-clock">25:00:00</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-mood" id="hud-mood">K // 宵崎 奏</span>
+    </div>
+
+    <nav class="tb-nav" role="tablist" aria-label="Nightcord Sections">
+      <button type="button" class="ntab active" data-channel="readme" role="tab" aria-selected="true">
+        <span class="ntab-n">01</span><span>PROFILE</span>
+      </button>
+      <button type="button" class="ntab" data-channel="links" role="tab" aria-selected="false">
+        <span class="ntab-n">02</span><span>LINKS</span>
+      </button>
+      <button type="button" class="ntab" data-channel="daw" role="tab" aria-selected="false">
+        <span class="ntab-n">03</span><span>25:00 MUSIC</span>
+      </button>
+      <button type="button" class="ntab" data-channel="unit" role="tab" aria-selected="false">
+        <span class="ntab-n">04</span><span>UNIT</span>
+      </button>
+      <button type="button" class="ntab ntab-live" data-channel="live" role="tab" aria-selected="false">
+        <span class="ntab-n">05</span><span>LIVE</span>
+      </button>
+    </nav>
+
+    <div class="tb-right">
+      <button type="button" id="btn-flip-bg" class="tb-flip-btn" aria-pressed="false" title="Lật ngang hình nền (Flip BG)" aria-label="Flip background horizontally">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2.5"/>
+          <polygon points="8 7 3 12 8 17 8 7" fill="currentColor" stroke="none"/>
+          <polygon points="16 7 21 12 16 17 16 7"/>
+        </svg>
+      </button>
+      <div id="tb-vol-pill" class="tb-vol-pill" title="Chỉnh âm lượng (kéo thanh hoặc cuộn chuột)">
+        <div class="tb-vol-drawer">
+          <input type="range" id="vol-slider" class="tb-vol-slider" min="0" max="100" step="1" value="45" aria-label="Âm lượng" />
+          <span id="vol-pct" class="tb-vol-pct">45%</span>
+        </div>
+        <button type="button" id="btn-mute" class="tb-icon-btn" aria-label="Mute or unmute audio">
+          <svg id="icon-vol-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-vol-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 6. Main Asymmetric Editorial Stage (Left Fractured-Glass Panel + Right Floating Voice Orbs) -->
+  <div class="niigo-stage">
+    <!-- Left Translucent Fractured-Glass Content Panel -->
+    <main class="niigo-panel" id="niigo-panel">
+      <div class="panel-scroll" id="ws-feed">
+        <!-- TAB 01: PROFILE -->
+        <section class="ch-view active" id="view-readme">
+          <div class="profile-head">
+            <div class="ph-avatar-wrap">
+              <img id="profile-avatar" class="ph-avatar" src="assets/members/kanade.webp" alt="Profile Avatar" />
+              <img id="avatar-decoration" class="ph-avatar-deco" alt="" hidden />
+              <span id="discord-status-dot" class="nc-status-dot status-offline"></span>
+            </div>
+            <div class="ph-info">
+              <div class="ph-tag-row">
+                <span id="nightcord-alias" class="ph-alias">K-25</span>
+                <span class="ph-unit-jp">25時、ナイトコードで。</span>
+                <span id="discord-presence-text" class="ph-presence">OFFLINE</span>
+              </div>
+              <h1 id="display-name" class="ph-name">Your Name</h1>
+              <div class="ph-sub-row">
+                <button id="handle-copy-btn" class="ph-handle-btn" type="button" title="Copy handle">
+                  <span id="profile-handle">@yourhandle</span>
+                  <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <span id="profile-status-line" class="ph-status-line">25:00 // Composing in the dark...</span>
+              </div>
+              <div id="custom-status-pill" class="ph-custom-status" hidden>
+                <span id="custom-status-content"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="roles-container" class="ph-roles"></div>
+
+          <!-- Realtime Discord Activity & Spotify Embeds -->
+          <div id="activity-card" class="nc-rich-embed embed-activity" hidden>
+            <img id="activity-img" class="re-thumb" alt="" hidden />
+            <div class="re-body">
+              <div class="re-k">ACTIVE ON DISCORD</div>
+              <div id="activity-name" class="re-title"></div>
+              <div id="activity-detail" class="re-sub"></div>
+            </div>
+          </div>
+
+          <div id="spotify-card" class="nc-rich-embed embed-spotify" hidden>
+            <img id="spotify-art" class="re-thumb" alt="Spotify" />
+            <div class="re-body">
+              <div class="re-k re-k-sp">● LISTENING TO SPOTIFY</div>
+              <a id="spotify-song" class="re-title re-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+              <div id="spotify-artist" class="re-sub"></div>
+              <div class="re-sp-bar">
+                <span id="spotify-elapsed">0:00</span>
+                <div class="re-sp-track"><div id="spotify-progress" class="re-sp-fill"></div></div>
+                <span id="spotify-total">0:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Poetic Pinned README Quote -->
+          <article class="nc-poetic-bio">
+            <div class="bio-head">
+              <span class="bio-tri">△</span>
+              <span id="bio-title" class="bio-title">README.txt // 25:00</span>
+            </div>
+            <div id="bio-lines" class="bio-lines"></div>
+          </article>
+
+          <!-- 4 Minimal Fractured-Glass Specs -->
+          <div id="specs-grid" class="nc-specs-grid"></div>
+        </section>
+
+        <!-- TAB 02: LINKS -->
+        <section class="ch-view" id="view-links" hidden>
+          <div class="section-lead">NIGHTCORD SHARED NODES // EXTERNAL LINKS</div>
+          <div id="social-links" class="nc-embed-list"></div>
+        </section>
+
+        <!-- TAB 03: 25:00 MUSIC (Liquid Soundwave Oscilloscope + Complete 92-Song Discography) -->
+        <section class="ch-view" id="view-daw" hidden>
+          <div class="daw-visualizer-box">
+            <div class="daw-vis-head">
+              <span class="daw-tag">25:00 SOUNDWAVE // COMPLETE DISCOGRAPHY</span>
+              <span id="daw-bpm" class="daw-bpm">126 BPM</span>
+            </div>
+            <canvas id="daw-spectrum-canvas" class="daw-canvas" width="640" height="124"></canvas>
+            <div class="daw-vis-foot">
+              <span id="daw-now-title">アイディスマイル (IDSMILE)</span>
+              <span id="daw-now-artist">25時、ナイトコードで。 × MEIKO</span>
+            </div>
+          </div>
+          <div class="daw-controls-bar">
+            <div class="daw-filter-group" id="daw-filters" role="tablist" aria-label="Filter songs">
+              <button type="button" class="daw-filter-pill active" data-filter="all">ALL <span id="cnt-all">92</span></button>
+              <button type="button" class="daw-filter-pill" data-filter="ORIGINAL">ORIGINAL <span id="cnt-orig">42</span></button>
+              <button type="button" class="daw-filter-pill" data-filter="COVER">COVER <span id="cnt-cover">50</span></button>
+              <button type="button" class="daw-filter-pill" data-filter="FULL">FULL <span id="cnt-full">9</span></button>
+            </div>
+            <div class="daw-mode-btns">
+              <button type="button" id="btn-daw-repeat" class="daw-shuffle-btn" aria-pressed="false" title="Lặp lại liên tục bài đang phát">↻ REPEAT 1</button>
+              <button type="button" id="btn-daw-shuffle" class="daw-shuffle-btn" aria-pressed="false" title="Phát ngẫu nhiên toàn bộ 92 bài">⇄ SHUFFLE</button>
+            </div>
+          </div>
+          <div class="daw-search-wrap">
+            <input type="search" id="daw-search" class="daw-search-input" placeholder="Tìm trong 92 bài (tên tiếng Anh, Nhật, Romaji, composer)..." autocomplete="off" />
+          </div>
+          <div id="daw-tracklist" class="daw-tracklist"></div>
+        </section>
+
+        <!-- TAB 04: PROJECT SEKAI 5-MEMBER UNIT FORMATION (267 Official Cards) -->
+        <section class="ch-view" id="view-unit" hidden>
+          <div class="unit-top-strip">
+            <div id="unit-slot-tabs" class="unit-num-tabs" role="tablist" aria-label="Unit Presets 01 to 05"></div>
+            <button type="button" id="unit-auto-btn" class="unit-auto-btn" title="Tự động ghép đội hình 5 thành viên">おすすめ編成</button>
+          </div>
+
+          <div class="sekai-unit-folder">
+            <div class="uf-tab-bar">
+              <span id="unit-folder-title" class="uf-folder-tag">ユニット01</span>
+              <button type="button" id="unit-trained-toggle" class="uf-trained-btn" title="Đổi ảnh Đặc Huấn (Trained / Normal)">特訓後 (TRAINED)</button>
+            </div>
+
+            <div class="uf-power-row">
+              <div class="uf-power-left">
+                <span class="uf-power-k">総合力</span>
+                <img class="uf-mic-img" src="assets/sekai-ui/icon_totalStrength.png" alt="" aria-hidden="true" />
+                <span id="unit-total-power" class="uf-power-val">158,420</span>
+              </div>
+              <span class="uf-hint">タップして編成 // 267 CARDS</span>
+            </div>
+
+            <!-- 5 Tall Vertical In-Game Card Slots -->
+            <div id="sekai-deck-5" class="sekai-deck-5"></div>
+          </div>
+
+          <!-- Selected Card Detail & Quick Actions -->
+          <div class="unit-sel-bar">
+            <div class="unit-sel-info">
+              <div id="unit-sel-name" class="unit-sel-name">[リーダー] 宵崎 奏</div>
+              <div id="unit-sel-sub" class="unit-sel-sub">Mysterious • Power 32,000</div>
+            </div>
+            <div class="unit-sel-actions">
+              <button type="button" id="unit-set-bg-btn" class="unit-act-pill is-primary" title="Set selected card as stage background">背景設定 // SET BG</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 05: PROJECT SEKAI LIVE PREP (Play Any of the 92 Songs!) -->
+        <section class="ch-view" id="view-live" hidden>
+          <div class="live-prep-card">
+            <div class="lp-top">
+              <div class="lp-jacket-box">
+                <img id="live-prep-jacket" class="lp-jacket" src="assets/members/mizuki.webp" alt="Song Jacket" />
+              </div>
+              <div class="lp-song-meta">
+                <div class="lp-eyebrow">OFFICIAL .SUS CHARTS // 92 SONGS</div>
+                <div id="live-prep-title" class="lp-title">アイディスマイル (IDSMILE)</div>
+                <div id="live-prep-artist" class="lp-artist">25時、ナイトコードで。 × MEIKO</div>
+                <div class="lp-song-nav">
+                  <button type="button" id="live-song-prev" class="lp-mini-btn">⏮ PREV</button>
+                  <span id="live-prep-lv" class="lp-lv-chip diff-expert">EXPERT Lv.25</span>
+                  <span id="live-prep-mv-badge" class="lp-mv-chip has-3dmv">3DMV</span>
+                  <button type="button" id="live-song-next" class="lp-mini-btn">NEXT ⏭</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lp-row">
+              <div id="live-diff-tabs" class="lp-diff-group" role="tablist" aria-label="Difficulty">
+                <button type="button" class="live-diff-pill diff-normal" data-diff="NORMAL">NORMAL</button>
+                <button type="button" class="live-diff-pill diff-hard" data-diff="HARD">HARD</button>
+                <button type="button" class="live-diff-pill diff-expert active" data-diff="EXPERT">EXPERT</button>
+                <button type="button" class="live-diff-pill diff-master" data-diff="MASTER">MASTER</button>
+              </div>
+              <div class="lp-toggle-group">
+                <button type="button" id="live-mv-toggle" class="lp-mv-btn active" aria-pressed="true" title="Phát MV chính thức qua YouTube làm nền khi chơi">MV BG: ON</button>
+                <button type="button" id="live-auto-toggle" class="lp-auto-btn" aria-pressed="false">AUTO: OFF</button>
+              </div>
+            </div>
+
+            <div class="lp-speed-row">
+              <span class="lp-speed-k">NOTE SPEED</span>
+              <input type="range" id="live-speed-slider" class="lp-slider" min="6.0" max="11.5" step="0.5" value="9.0" />
+              <span id="live-speed-val" class="lp-speed-v">9.0</span>
+            </div>
+
+            <div class="lp-unit-strip">
+              <div class="lp-unit-left">
+                <span class="lp-unit-k">ACTIVE UNIT • 総合力 <strong id="live-prep-power">158,710</strong></span>
+                <div id="live-prep-unit-icons" class="lp-unit-icons"></div>
+              </div>
+              <button type="button" id="live-start-btn" class="lp-start-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                <span>ライブ開始 // PLAY</span>
+              </button>
+            </div>
+
+            <div class="lp-rotate-hint" aria-live="polite">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+            <span>Mobile: Xoay ngang màn hình để chơi chế độ 12 làn</span>
+          </div>
+          <div class="lp-controls-hint">
+              Điều khiển 6 cột / 12 làn chuẩn game: phím <strong>S · D · F · J · K · L</strong> (hoặc chạm &amp; kéo trực tiếp trên làn) • <strong>ESC</strong> tạm dừng
+            </div>
+          </div>
+        </section>
+
+        <!-- Hidden Voice Log (kept hidden cleanly; Right ▶ CALL & AUTO still work!) -->
+        <section class="ch-view" id="view-chat" hidden style="display:none !important">
+          <div class="chat-toolbar">
+            <div id="chat-scene-tabs" class="chat-scene-tabs"></div>
+            <button type="button" id="btn-play-session" class="chat-session-btn">▶ PLAY SCENE</button>
+          </div>
+          <div id="chat-scene-desc" class="chat-scene-desc"></div>
+          <div id="chat-messages" class="nc-chat-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Right Floating 25:00 Member Voice Orbs & Spinning "Untitled" Prism Disc (No Heavy Box!) -->
+    <aside class="niigo-voice-arc" aria-label="25:00 Live Voice Call Members">
+      <div class="va-head-row">
+        <div class="va-label">
+          <span class="va-live-dot"></span>
+          <span>25:00 作業通話 // LIVE</span>
+        </div>
+        <div class="va-actions">
+          <button type="button" id="btn-random-call" class="va-act-btn" title="Phát ngẫu nhiên một đoạn hội thoại giữa các thành viên">▶ CALL</button>
+          <button type="button" id="btn-auto-call" class="va-act-btn" aria-pressed="false" title="Tự động để các thành viên trò chuyện ngẫu nhiên">AUTO</button>
+        </div>
+      </div>
+
+      <div id="vc-member-list" class="va-orbs"></div>
+
+      <!-- Spinning Translucent "Untitled" SEKAI Prism Cartridge -->
+      <button type="button" id="rb-untitled-btn" class="untitled-disc-btn" title='Play "Untitled" to enter Empty SEKAI (誰もいないセカイ)'>
+        <span class="ud-prism" aria-hidden="true">△</span>
+        <span class="ud-text">
+          <span class="ud-title">Untitled (無題)</span>
+          <span id="rb-u-desc" class="ud-sub">ENTER EMPTY SEKAI</span>
+        </span>
+      </button>
+    </aside>
+  </div>
+
+  <!-- 7. Floating Poetic Voice Subtitle Card (Multi-Character Dialogue Banner) -->
+  <aside id="nc-voice-banner" class="nc-voice-banner" hidden aria-live="polite">
+    <img id="vb-avatar" class="vb-avatar" src="assets/members/kanade.webp" alt="" />
+    <div class="vb-text">
+      <div id="vb-scene-row" class="vb-scene-row" hidden>
+        <span id="vb-scene-tag" class="vb-scene-tag"></span>
+      </div>
+      <div class="vb-head">
+        <span id="vb-name" class="vb-name">Kanade // K</span>
+        <span id="vb-va" class="vb-va">CV: 楠木ともり</span>
+      </div>
+      <div id="vb-jp" class="vb-jp"></div>
+      <div id="vb-vi" class="vb-vi"></div>
+    </div>
+    <div class="vb-actions">
+      <button id="vb-next" class="vb-next" type="button" title="Lời thoại tiếp theo" aria-label="Next reply" hidden>⏭</button>
+      <button id="vb-close" class="vb-close" type="button" aria-label="Close subtitle">✕</button>
+    </div>
+  </aside>
+
+  <!-- 7.5 Official Project SEKAI Roaming Area Chibis -->
+  <div id="niigo-chibi-layer" class="niigo-chibi-layer" aria-label="25-ji Roaming Chibis"></div>
+
+  <!-- 8. Bottom Ultra-Compact Floating Music Pill (Collapsible to Spinning Disc) -->
+  <footer id="niigo-transport" class="niigo-transport" aria-label="25:00 Music Player">
+    <button id="tr-disc-btn" class="tr-disc-btn" type="button" title="Toggle mini disc / expand player" aria-label="Toggle music player size">
+      <img id="tr-cover" class="tr-cover" src="assets/members/mizuki.webp" alt="" />
+    </button>
+    <div class="tr-controls">
+      <button id="btn-prev" class="tr-btn" type="button" aria-label="Previous">⏮</button>
+      <button id="btn-play" class="tr-btn tr-btn-play" type="button" aria-label="Play or pause">
+        <svg id="icon-play" viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+        <svg id="icon-pause" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" hidden><rect x="5" y="4" width="4.5" height="16"/><rect x="14.5" y="4" width="4.5" height="16"/></svg>
+      </button>
+      <button id="btn-next" class="tr-btn" type="button" aria-label="Next">⏭</button>
+    </div>
+
+    <div class="tr-meta">
+      <div class="tr-title-row">
+        <span id="player-title" class="tr-title">アイディスマイル (IDSMILE)</span>
+        <span id="player-artist" class="tr-artist" hidden>25時、ナイトコードで。 × MEIKO</span>
+        <span class="tr-time-pair"><span id="player-cur">0:00</span> / <span id="player-dur">3:04</span></span>
+      </div>
+      <div id="player-progress-bar" class="tr-progress" role="slider" aria-label="Track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="tr-progress-track">
+          <div id="player-progress-fill" class="tr-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <button id="btn-repeat" class="tr-repeat-btn" type="button" aria-pressed="false" title="Lặp lại bài đang phát (Repeat 1)" aria-label="Toggle repeat current track">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      <span class="tr-repeat-one" aria-hidden="true">1</span>
+    </button>
+    <button id="btn-tr-collapse" class="tr-collapse-btn" type="button" title="Thu gọn thành đĩa nhạc" aria-label="Collapse music player">−</button>
+  </footer>
+
+  <div class="niigo-credit" aria-hidden="true">Edit by Elvis</div>
+
+  <!-- Project SEKAI In-Game Card Picker Modal (All 267 25-ji & Empty SEKAI Cards) -->
+  <div id="sekai-card-picker" class="sekai-picker-overlay" hidden role="dialog" aria-modal="true" aria-label="Select Project SEKAI Card">
+    <div class="sekai-picker-modal">
+      <div class="pk-header">
+        <div class="pk-head-left">
+          <span id="picker-slot-label" class="pk-slot-label">メンバー選択 // SLOT 1 (リーダー)</span>
+          <span id="picker-count" class="pk-count">267 / 267 CARDS</span>
+        </div>
+        <div class="pk-head-right">
+          <button type="button" id="picker-trained-btn" class="pk-pill active" title="Chuyển ảnh Đặc Huấn / Thường">特訓後</button>
+          <button type="button" id="picker-close-btn" class="pk-close-btn" aria-label="Close card picker">✕</button>
+        </div>
+      </div>
+
+      <div class="pk-filters">
+        <div id="picker-char-filters" class="pk-filter-row">
+          <button type="button" class="pk-pill active" data-char="all">ALL</button>
+          <button type="button" class="pk-pill" data-char="17"><img src="assets/members/kanade.webp" alt="" />奏 Kanade</button>
+          <button type="button" class="pk-pill" data-char="18"><img src="assets/members/mafuyu.webp" alt="" />まふゆ Mafuyu</button>
+          <button type="button" class="pk-pill" data-char="19"><img src="assets/members/ena.webp" alt="" />絵名 Ena</button>
+          <button type="button" class="pk-pill" data-char="20"><img src="assets/members/mizuki.webp" alt="" />瑞希 Mizuki</button>
+          <button type="button" class="pk-pill" data-char="vs"><img src="assets/members/miku.webp" alt="" />Empty VS</button>
+        </div>
+        <div class="pk-filter-subrow">
+          <div id="picker-rarity-filters" class="pk-filter-row">
+            <button type="button" class="pk-pill active" data-rarity="all">ALL ★</button>
+            <button type="button" class="pk-pill" data-rarity="4">★★★★</button>
+            <button type="button" class="pk-pill" data-rarity="b">🎀 BD</button>
+            <button type="button" class="pk-pill" data-rarity="3">★★★</button>
+            <button type="button" class="pk-pill" data-rarity="2">★★</button>
+            <button type="button" class="pk-pill" data-rarity="1">★</button>
+          </div>
+          <div id="picker-attr-filters" class="pk-filter-row">
+            <button type="button" class="pk-pill active" data-attr="all">ALL</button>
+            <button type="button" class="pk-pill pk-attr-pill" data-attr="mysterious" style="--ac:#8B54D9" title="Mysterious"><img src="assets/sekai-ui/icon_attribute_mysterious.png" alt="Mysterious" /></button>
+            <button type="button" class="pk-pill pk-attr-pill" data-attr="cute" style="--ac:#FF5E9C" title="Cute"><img src="assets/sekai-ui/icon_attribute_cute.png" alt="Cute" /></button>
+            <button type="button" class="pk-pill pk-attr-pill" data-attr="cool" style="--ac:#3E92F5" title="Cool"><img src="assets/sekai-ui/icon_attribute_cool.png" alt="Cool" /></button>
+            <button type="button" class="pk-pill pk-attr-pill" data-attr="pure" style="--ac:#36C26B" title="Pure"><img src="assets/sekai-ui/icon_attribute_pure.png" alt="Pure" /></button>
+            <button type="button" class="pk-pill pk-attr-pill" data-attr="happy" style="--ac:#FF922B" title="Happy"><img src="assets/sekai-ui/icon_attribute_happy.png" alt="Happy" /></button>
+          </div>
+        </div>
+        <input type="search" id="picker-search" class="daw-search-input pk-search" placeholder="Tìm card theo tên tiếng Nhật, tiếng Anh, nhân vật..." autocomplete="off" />
+      </div>
+
+      <div id="picker-card-grid" class="pk-grid"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Project SEKAI 3D Perspective Rhythm Live Stage -->
+  <div id="sekai-live-overlay" class="sekai-live-overlay" hidden>
+    <!-- Official YouTube 3DMV / 2DMV Background Layer (Muted & Synced to .sus Master Clock) -->
+    <div id="live-mv-layer" class="live-mv-layer" hidden>
+      <div class="live-mv-frame-wrap">
+        <div id="live-yt-player"></div>
+      </div>
+      <div class="live-mv-veil"></div>
+    </div>
+
+    <div class="live-progress-strip"><div id="live-song-progress" class="live-progress-fill"></div></div>
+    <canvas id="live-canvas" class="live-canvas"></canvas>
+
+    <!-- Top Live HUD (1:1 Project SEKAI In-Game Score Rank Plate & Life Capsule) -->
+    <div class="live-hud-top">
+      <div class="lh-left">
+        <div id="live-score-hud" class="prsk-score-hud rank-d">
+          <div class="prsk-rank-plate">
+            <span id="live-rank-badge" class="lh-rank prsk-rank-letter rank-d">D</span>
+            <span class="prsk-rank-sub">SCORERANK</span>
+          </div>
+          <div class="prsk-score-right">
+            <div class="prsk-score-bar-shell">
+              <span class="prsk-score-lbl">SCORE</span>
+              <div class="prsk-score-track">
+                <div id="live-score-fill" class="prsk-score-fill"></div>
+              </div>
+              <div class="prsk-score-marks" aria-hidden="true">
+                <span class="ps-mark m-c" data-rank="c" style="left:43%"><b>C</b><i></i></span>
+                <span class="ps-mark m-b" data-rank="b" style="left:58%"><b>B</b><i></i></span>
+                <span class="ps-mark m-a" data-rank="a" style="left:73%"><b>A</b><i></i></span>
+                <span class="ps-mark m-s" data-rank="s" style="left:88%"><b>S</b><i></i></span>
+              </div>
+            </div>
+            <div id="live-score-val" class="lh-score">00000000</div>
+          </div>
+        </div>
+        <div class="lh-song-row">
+          <span id="live-hud-diff" class="lh-diff diff-expert">EXPERT</span>
+          <span id="live-hud-song" class="lh-song">アイディスマイル (IDSMILE)</span>
+          <span id="live-hud-mv" class="lh-mv" hidden>3DMV</span>
+          <span id="live-hud-auto" class="lh-auto" hidden>AUTO</span>
+        </div>
+      </div>
+
+      <div class="lh-right">
+        <div id="live-life-hud" class="prsk-life-hud" data-hp-state="high">
+          <div class="prsk-life-top">
+            <span class="prsk-life-lbl">LIFE</span>
+            <span id="live-life-num" class="lh-life-num">1000</span>
+          </div>
+          <div class="prsk-life-pill">
+            <span class="prsk-life-heart" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </span>
+            <div class="prsk-life-track">
+              <div id="live-life-dmg" class="prsk-life-dmg"></div>
+              <div id="live-life-fill" class="lh-life-fill"></div>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="live-pause-btn" class="lh-pause-btn" aria-label="Pause Live">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <rect x="5.5" y="4" width="4.4" height="16" rx="1.4"/>
+            <rect x="14.1" y="4" width="4.4" height="16" rx="1.4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mandatory Mobile Landscape Gate Overlay -->
+    <div id="live-rotate-gate" class="live-rotate-gate" hidden role="dialog" aria-modal="true" aria-label="Rotate screen to landscape">
+      <div class="lrg-card">
+        <div class="lrg-phone-anim" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="13" y="5" width="22" height="38" rx="4.5" />
+            <line x1="21" y1="38" x2="27" y2="38" />
+          </svg>
+        </div>
+        <div class="lrg-kicker">LANDSCAPE REQUIRED // 横画面推奨</div>
+        <h3 class="lrg-title">Hãy xoay ngang màn hình để chơi LIVE</h3>
+        <p class="lrg-desc">Bàn phím cảm ứng 12 làn chuẩn Project SEKAI chỉ mở khi thiết bị ở chế độ nằm ngang.</p>
+        <div class="lm-btns">
+          <button type="button" id="live-rotate-fs-btn" class="lm-btn is-primary">↻ XOAY NGANG / FULLSCREEN</button>
+          <button type="button" id="live-rotate-exit-btn" class="lm-btn is-danger">✕ QUAY LẠI</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Giant Glowing COMBO Counter -->
+    <div id="live-combo-box" class="live-combo-box" hidden>
+      <div id="live-combo-val" class="lc-val">0</div>
+      <div class="lc-lbl">COMBO</div>
+    </div>
+
+    <!-- Left 04 UNIT Member Skill Cut-In Banner -->
+    <div id="live-skill-cutin" class="live-skill-cutin" hidden>
+      <img id="lsc-img" class="lsc-img" src="" alt="" />
+      <div class="lsc-body">
+        <div id="lsc-name" class="lsc-name">宵崎 奏</div>
+        <div id="lsc-desc" class="lsc-desc">SKILL // SCORE UP +180%</div>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="live-pause-modal" class="live-modal-backdrop" hidden>
+      <div class="live-modal-card">
+        <div class="lm-title">LIVE PAUSED // 一時停止</div>
+        <div class="lm-vol-row">
+          <span class="lm-vol-k">VOLUME</span>
+          <input type="range" id="live-pause-vol" class="lp-slider" min="0" max="100" step="1" value="45" aria-label="Live Volume" />
+          <span id="live-pause-vol-val" class="lm-vol-v">45%</span>
+        </div>
+        <div id="live-pause-mv-sync-row" class="lm-vol-row" hidden>
+          <span class="lm-vol-k">MV SYNC</span>
+          <input type="range" id="live-pause-mv-sync" class="lp-slider" min="-3.0" max="3.0" step="0.05" value="0" aria-label="MV Sync Offset" />
+          <span id="live-pause-mv-sync-val" class="lm-vol-v">+0.00s</span>
+        </div>
+        <div class="lm-btns">
+          <button type="button" id="live-resume-btn" class="lm-btn is-primary">▶ RESUME</button>
+          <button type="button" id="live-pause-retry-btn" class="lm-btn">↻ RETRY</button>
+          <button type="button" id="live-pause-quit-btn" class="lm-btn is-danger">✕ EXIT LIVE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Clear Results Modal -->
+    <div id="live-results-modal" class="live-modal-backdrop" hidden>
+      <div class="live-modal-card live-res-card">
+        <div id="res-banner-text" class="res-banner">LIVE CLEAR</div>
+        <div class="res-head">
+          <img id="res-jacket" class="res-jacket" src="" alt="" />
+          <div class="res-song-info">
+            <div id="res-song-title" class="res-song-title"></div>
+            <span id="res-diff" class="lh-diff diff-expert">EXPERT</span>
+          </div>
+          <div id="res-rank" class="res-rank rank-s">S</div>
+        </div>
+        <div class="res-stats-row">
+          <div class="res-stat"><span class="rs-k">SCORE</span><strong id="res-score" class="rs-v">0000000</strong></div>
+          <div class="res-stat"><span class="rs-k">MAX COMBO</span><strong id="res-max-combo" class="rs-v">0</strong></div>
+        </div>
+        <div class="res-judge-grid">
+          <div class="rj-item j-perf"><span>PERFECT</span><strong id="res-perfect">0</strong></div>
+          <div class="rj-item j-great"><span>GREAT</span><strong id="res-great">0</strong></div>
+          <div class="rj-item j-good"><span>GOOD</span><strong id="res-good">0</strong></div>
+          <div class="rj-item j-bad"><span>BAD</span><strong id="res-bad">0</strong></div>
+          <div class="rj-item j-miss"><span>MISS</span><strong id="res-miss">0</strong></div>
+        </div>
+        <div id="res-unit-strip" class="res-unit-strip"></div>
+        <div class="lm-btns">
+          <button type="button" id="live-res-retry-btn" class="lm-btn is-primary">↻ PLAY AGAIN</button>
+          <button type="button" id="live-res-exit-btn" class="lm-btn">✕ RETURN TO PROFILE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="nc-toast" class="nc-toast" role="status" aria-live="polite"></div>
+
+  <script src="js/niigo-discography.js?v=2"></script>
+  <script src="js/niigo-cards.js"></script>
+  <script src="config.js"></script>
+  <script src="js/discord-sync.js"></script>
+  <script src="js/nightcord-fx.js?v=4"></script>
+  <script src="js/niigo-chibis.js?v=4"></script>
+  <script src="js/niigo-unit.js"></script>
+  <script src="js/niigo-rhythm.js?v=5"></script>
+  <script src="js/app.js?v=6"></script>
+</body>
+</html>

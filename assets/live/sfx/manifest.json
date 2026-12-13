@@ -1,0 +1,68 @@
+{
+  "clips": [
+    {
+      "name": "#PERFECT",
+      "filename": "se_live_perfect.mp3"
+    },
+    {
+      "name": "#GREAT",
+      "filename": "se_live_great.mp3"
+    },
+    {
+      "name": "#GOOD",
+      "filename": "se_live_good.mp3"
+    },
+    {
+      "name": "#HOLD",
+      "filename": "se_live_long.mp3"
+    },
+    {
+      "name": "#PERFECT_ALTERNATIVE",
+      "filename": "se_live_flick.mp3"
+    },
+    {
+      "name": "#GREAT_ALTERNATIVE",
+      "filename": "se_live_flick.mp3"
+    },
+    {
+      "name": "#GOOD_ALTERNATIVE",
+      "filename": "se_live_flick.mp3"
+    },
+    {
+      "name": "#HOLD_ALTERNATIVE",
+      "filename": "se_live_long.mp3"
+    },
+    {
+      "name": "#STAGE",
+      "filename": "se_live_tap.mp3"
+    },
+    {
+      "name": "Sekai Tick",
+      "filename": "se_live_connect.mp3"
+    },
+    {
+      "name": "Sekai Trace",
+      "filename": "se_live_trace.mp3"
+    },
+    {
+      "name": "Sekai Critical Tap",
+      "filename": "se_live_critical.mp3"
+    },
+    {
+      "name": "Sekai Critical Trace",
+      "filename": "se_live_trace_critical.mp3"
+    },
+    {
+      "name": "Sekai Critical Hold",
+      "filename": "se_live_long_critical.mp3"
+    },
+    {
+      "name": "Sekai Critical Flick",
+      "filename": "se_live_flick_critical.mp3"
+    },
+    {
+      "name": "Sekai Critical Tick",
+      "filename": "se_live_connect_critical.mp3"
+    }
+  ]
+}
