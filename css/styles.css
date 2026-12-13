@@ -3063,12 +3063,13 @@ body.live-active {
     left: 0;
     right: 0;
     bottom: calc(64px + env(safe-area-inset-bottom));
+    z-index: 28;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
     padding: 8px max(10px, env(safe-area-inset-right)) 40px max(10px, env(safe-area-inset-left));
     gap: 0;
-    pointer-events: auto;
+    pointer-events: none;
     overflow: hidden;
   }
   .niigo-panel {
@@ -3078,6 +3079,7 @@ body.live-active {
     max-height: 100%;
     display: flex;
     flex-direction: column;
+    pointer-events: auto;
     transform: none !important;
   }
   .panel-scroll {
@@ -3185,10 +3187,22 @@ body.live-active {
   }
 
   /* Compact single-page panel components */
-  .lp-song-card { flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px; }
+  .live-prep-card { gap: 8px; }
+  .lp-top { flex-wrap: nowrap; align-items: center; gap: 10px; padding: 9px 10px; }
   .lp-jacket-box { width: 64px; height: 64px; }
-  .lp-unit-strip { flex-direction: column; align-items: stretch; gap: 8px; padding: 9px 11px; }
-  .lp-start-btn { width: 100%; justify-content: center; padding: 10px 16px; }
+  .lp-song-nav { gap: 4px; }
+  .lp-mini-btn { padding: 3px 7px; font-size: 9px; }
+  .lp-lv-chip, .lp-mv-chip { padding: 3px 7px; font-size: 9px; }
+  #live-song-prev { order: 1; }
+  #live-song-next { order: 2; }
+  #live-prep-lv { order: 3; }
+  #live-prep-mv-badge { order: 4; }
+  .lp-row { gap: 6px; }
+  .lp-speed-row { padding: 7px 11px; }
+  .lp-unit-strip { flex-direction: column; align-items: stretch; gap: 7px; padding: 8px 10px; }
+  .lp-start-btn { width: 100%; justify-content: center; padding: 9px 14px; }
+  .lp-rotate-hint { padding: 6px 10px; font-size: 10.5px; }
+  .lp-controls-hint { display: none; }
   .sekai-deck-5 { gap: 5px; }
   .sk-star-img { width: 12px; height: 12px; margin-right: -1.5px; }
   .sk-star-bd-img { height: 13px; }
@@ -3198,14 +3212,14 @@ body.live-active {
   .unit-sel-bar { flex-direction: column; align-items: stretch; gap: 7px; }
   .unit-sel-info { min-width: 0; }
   .unit-sel-actions { justify-content: flex-end; }
-  /* Compact mobile chibis perched cleanly above bottom-left/center of music pill (away from corner Voice FAB!) */
-  .niigo-chibi-layer { z-index: 35; }
-  .chibi-body { width: 48px; height: 56px; }
-  .niigo-chibi[data-member="miku"] .chibi-body { width: 58px; }
-  .chibi-img { height: 50px; }
-  .chibi-shadow { width: 30px; height: 7px; }
-  .chibi-emo { left: 14px; bottom: 52px; font-size: 10.5px; }
-  .chibi-bubble { bottom: 62px; min-width: 124px; max-width: 176px; padding: 5px 8px; }
+  /* Compact mobile chibis perched cleanly in the open backdrop below the panel (never overlapping panel text!) */
+  .niigo-chibi-layer { z-index: 24; }
+  .chibi-body { width: 46px; height: 54px; }
+  .niigo-chibi[data-member="miku"] .chibi-body { width: 56px; }
+  .chibi-img { height: 48px; }
+  .chibi-shadow { width: 28px; height: 6px; }
+  .chibi-emo { left: 13px; bottom: 50px; font-size: 10px; }
+  .chibi-bubble { bottom: 58px; min-width: 118px; max-width: 168px; padding: 5px 8px; }
   .cb-jp { font-size: 9.5px; }
   .cb-vi { font-size: 8.5px; }
   .niigo-transport {
