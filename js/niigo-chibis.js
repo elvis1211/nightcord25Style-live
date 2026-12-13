@@ -371,10 +371,10 @@
       const mobY = Math.max(120, h - 76);
       const startSlots = isMob
         ? [
-            { x: w * 0.16, y: mobY },
-            { x: w * 0.39, y: mobY },
-            { x: w * 0.62, y: mobY },
-            { x: w * 0.84, y: mobY }
+            { x: w * 0.14, y: mobY },
+            { x: w * 0.30, y: mobY },
+            { x: w * 0.46, y: mobY },
+            { x: w * 0.62, y: mobY }
           ]
         : [
             { x: w * 0.56, y: h * 0.86 },
@@ -499,8 +499,8 @@
       const h = window.innerHeight;
       if (w < 960) {
         return {
-          x: 44 + Math.random() * Math.max(80, w - 88),
-          y: Math.max(120, h - 74 - Math.random() * 14)
+          x: 34 + Math.random() * Math.max(80, w * 0.58),
+          y: Math.max(120, h - 72 - Math.random() * 10)
         };
       }
       // Bias roaming toward the shared showcase stage so chibis naturally cross paths often!
@@ -671,8 +671,8 @@
       const w = window.innerWidth;
       const h = window.innerHeight;
       const isMob = w < 960;
-      const mx = isMob ? (w * 0.28 + Math.random() * (w * 0.44)) : (w * 0.59 + Math.random() * (w * 0.22));
-      const my = isMob ? Math.max(120, h - 76) : (h * 0.76 + Math.random() * (h * 0.12));
+      const mx = isMob ? (w * 0.22 + Math.random() * (w * 0.32)) : (w * 0.59 + Math.random() * (w * 0.22));
+      const my = isMob ? Math.max(120, h - 72) : (h * 0.76 + Math.random() * (h * 0.12));
 
       // Every 3rd interaction -> Group Huddle (includes Empty SEKAI 5-member huddles with Miku)!
       const doGroup = this.interactionCount % 3 === 0;

@@ -1136,6 +1136,28 @@
     $("vb-next").addEventListener("click", () => advanceDialogue());
     $("vb-close").addEventListener("click", () => stopDialogue(true));
 
+    // Mobile Collapsible Corner Voice Dock (keeps mobile cleanly inside 1 viewport!)
+    const voiceArcEl = $("niigo-voice-arc");
+    const mobVoiceBtn = $("btn-mobile-voice-toggle");
+    if (voiceArcEl && mobVoiceBtn) {
+      const setMobVoiceOpen = (open) => {
+        voiceArcEl.classList.toggle("mob-open", open);
+        document.body.classList.toggle("mob-voice-open", open);
+        mobVoiceBtn.setAttribute("aria-expanded", String(open));
+      };
+      mobVoiceBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = !voiceArcEl.classList.contains("mob-open");
+        audioEngine.playChime(next ? [587.33, 880] : [523.25], 0.08, 0.02);
+        setMobVoiceOpen(next);
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (!voiceArcEl.classList.contains("mob-open")) return;
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("#niigo-voice-arc")) return;
+        setMobVoiceOpen(false);
+      }, { passive: true });
+    }
+
     // Tracklist (Complete 92-Track Discography with Filter, Search & Shuffle)
     let dawFilter = "all";
     let dawQuery = "";

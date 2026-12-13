@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/styles.css?v=10" />
 </head>
 <body data-sekai="nightcord" data-member="kanade">
   <!-- 1. Full-Bleed Dynamic Official 4★ Showcase Stage + Empty SEKAI Rift -->
@@ -310,28 +310,36 @@
       </div>
     </main>
 
-    <!-- Right Floating 25:00 Member Voice Orbs & Spinning "Untitled" Prism Disc (No Heavy Box!) -->
-    <aside class="niigo-voice-arc" aria-label="25:00 Live Voice Call Members">
-      <div class="va-head-row">
-        <div class="va-label">
-          <span class="va-live-dot"></span>
-          <span>25:00 作業通話 // LIVE</span>
+    <!-- Right Floating 25:00 Member Voice Orbs & Spinning "Untitled" Prism Disc (Collapsible Corner Dock on Mobile!) -->
+    <aside id="niigo-voice-arc" class="niigo-voice-arc" aria-label="25:00 Live Voice Call Members">
+      <div class="va-drawer-body">
+        <div class="va-head-row">
+          <div class="va-label">
+            <span class="va-live-dot"></span>
+            <span>25:00 作業通話 // LIVE</span>
+          </div>
+          <div class="va-actions">
+            <button type="button" id="btn-random-call" class="va-act-btn" title="Phát ngẫu nhiên một đoạn hội thoại giữa các thành viên">▶ CALL</button>
+            <button type="button" id="btn-auto-call" class="va-act-btn" aria-pressed="false" title="Tự động để các thành viên trò chuyện ngẫu nhiên">AUTO</button>
+          </div>
         </div>
-        <div class="va-actions">
-          <button type="button" id="btn-random-call" class="va-act-btn" title="Phát ngẫu nhiên một đoạn hội thoại giữa các thành viên">▶ CALL</button>
-          <button type="button" id="btn-auto-call" class="va-act-btn" aria-pressed="false" title="Tự động để các thành viên trò chuyện ngẫu nhiên">AUTO</button>
-        </div>
+
+        <div id="vc-member-list" class="va-orbs"></div>
+
+        <!-- Spinning Translucent "Untitled" SEKAI Prism Cartridge -->
+        <button type="button" id="rb-untitled-btn" class="untitled-disc-btn" title='Play "Untitled" to enter Empty SEKAI (誰もいないセカイ)'>
+          <span class="ud-prism" aria-hidden="true">△</span>
+          <span class="ud-text">
+            <span class="ud-title">Untitled (無題)</span>
+            <span id="rb-u-desc" class="ud-sub">ENTER EMPTY SEKAI</span>
+          </span>
+        </button>
       </div>
 
-      <div id="vc-member-list" class="va-orbs"></div>
-
-      <!-- Spinning Translucent "Untitled" SEKAI Prism Cartridge -->
-      <button type="button" id="rb-untitled-btn" class="untitled-disc-btn" title='Play "Untitled" to enter Empty SEKAI (誰もいないセカイ)'>
-        <span class="ud-prism" aria-hidden="true">△</span>
-        <span class="ud-text">
-          <span class="ud-title">Untitled (無題)</span>
-          <span id="rb-u-desc" class="ud-sub">ENTER EMPTY SEKAI</span>
-        </span>
+      <button type="button" id="btn-mobile-voice-toggle" class="va-mob-fab" aria-expanded="false" aria-label="Mở góc thoại 25:00 & Empty SEKAI">
+        <span class="va-live-dot"></span>
+        <span class="va-mob-fab-txt">25:00 CALL</span>
+        <span class="va-mob-fab-ico" aria-hidden="true">▲</span>
       </button>
     </aside>
   </div>
@@ -611,9 +619,9 @@
   <script src="config.js"></script>
   <script src="js/discord-sync.js"></script>
   <script src="js/nightcord-fx.js?v=4"></script>
-  <script src="js/niigo-chibis.js?v=5"></script>
+  <script src="js/niigo-chibis.js?v=6"></script>
   <script src="js/niigo-unit.js"></script>
   <script src="js/niigo-rhythm.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>
