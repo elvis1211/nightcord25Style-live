@@ -38,17 +38,17 @@
   }
 
   function cardThumbUrl(card, trained) {
-    const suffix = (trained && card.tr) ? "after_training" : "normal";
+    const suffix = (card.trOnly || (trained && card.tr)) ? "after_training" : "normal";
     return `${ASSETS}/thumbnail/chara/${card.ab}_${suffix}.webp`;
   }
 
   function cardCutoutUrl(card, trained) {
-    const suffix = (trained && card.tr) ? "after_training" : "normal";
+    const suffix = (card.trOnly || (trained && card.tr)) ? "after_training" : "normal";
     return `${ASSETS}/character/member_cutout/${card.ab}/${suffix}.webp`;
   }
 
   function cardArtUrl(card, trained, hiRes = false) {
-    const suffix = (trained && card.tr) ? "after_training" : "normal";
+    const suffix = (card.trOnly || (trained && card.tr)) ? "after_training" : "normal";
     const folder = hiRes ? "member" : "member_small";
     return `${ASSETS}/character/${folder}/${card.ab}/card_${suffix}.webp`;
   }
@@ -345,9 +345,17 @@
         `;
         const artImg = slot.querySelector(".sk-card-art");
         artImg.addEventListener("error", () => {
-          if (artImg.dataset.fb) return;
-          artImg.dataset.fb = "1";
-          artImg.src = fallbackUrl;
+          const step = Number(artImg.dataset.fb || "0");
+          if (step === 0) {
+            artImg.dataset.fb = "1";
+            artImg.src = fallbackUrl;
+          } else if (step === 1 && card.tr) {
+            artImg.dataset.fb = "2";
+            artImg.src = cardArtUrl(card, !this.trained, false);
+          } else if (step < 3) {
+            artImg.dataset.fb = "3";
+            artImg.src = ch.icon;
+          }
         });
 
         slot.addEventListener("click", () => {
@@ -491,6 +499,23 @@
             <div class="pk-sub">${escapeHtml(c.en || ch.jp)}</div>
           </div>
         `;
+
+        const thumbImg = tile.querySelector(".pk-thumb");
+        if (thumbImg) {
+          thumbImg.addEventListener("error", () => {
+            const step = Number(thumbImg.dataset.fb || "0");
+            if (step === 0 && c.tr) {
+              thumbImg.dataset.fb = "1";
+              thumbImg.src = `${ASSETS}/thumbnail/chara/${c.ab}_${this.trained ? "normal" : "after_training"}.webp`;
+            } else if (step <= 1) {
+              thumbImg.dataset.fb = "2";
+              thumbImg.src = cardArtUrl(c, true, false);
+            } else if (step === 2) {
+              thumbImg.dataset.fb = "3";
+              thumbImg.src = ch.icon;
+            }
+          });
+        }
 
         tile.addEventListener("click", () => this.equipCardToSlot(c));
         frag.appendChild(tile);

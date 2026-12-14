@@ -1335,7 +1335,8 @@ body[data-sekai="empty"] .sekai-unit-folder {
   font-weight: 700;
   color: var(--ink);
 }
-.pk-head-right { display: flex; align-items: center; gap: 8px; }
+.pk-head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+#picker-trained-btn { white-space: nowrap; flex-shrink: 0; }
 .pk-close-btn {
   width: 30px;
   height: 30px;
