@@ -2662,14 +2662,15 @@
     getHighwayGeom(w, h) {
       // Exact pixel-aligned geometry matching Official `Sekai Stage` (2048 x 1176)
       // Center of purple Judgement Bar is at sy = 802.5 / 1176, lanes span [313..1735] / 2048!
-      const mobileLand = h <= 520 && w > h;
+      // Scaled generously (+30% on mobile landscape, +16% on desktop) to match real Project SEKAI playfield proportions!
+      const mobileLand = h <= 540 && w > h;
       const stageAspect = 2048 / 1176;
-      let stageH = h * (mobileLand ? 0.94 : 0.90);
-      let stageW = Math.min(w * (mobileLand ? 1.18 : 1.12), stageH * stageAspect);
+      let stageH = h * (mobileLand ? 1.24 : 1.08);
+      let stageW = Math.min(w * (mobileLand ? 1.38 : 1.15), stageH * stageAspect);
       stageH = stageW / stageAspect;
 
       const stageX = (w - stageW) * 0.5;
-      const yJudge = h * (mobileLand ? 0.82 : 0.835);
+      const yJudge = h * (mobileLand ? 0.815 : 0.825);
       const stageY = yJudge - stageH * (802.5 / 1176);
 
       const yTop = stageY + stageH * (46 / 1176);
@@ -2735,9 +2736,9 @@
       const spM = this.skinReady ? this.skinSprites.get(`${prefix} Middle`) : null;
       const spR = this.skinReady ? this.skinSprites.get(`${prefix} Right`) : null;
 
-      // Crisp proportions: Trace notes are slightly sleeker with a centered 3D Trace Diamond!
-      const nh = Math.max(isTrace ? 13 : 16, (isTrace ? 46 : 58) * p.scale);
-      const padX = Math.max(2.5, (isTrace ? 9.5 : 11.5) * p.scale);
+      // Bold authentic Project SEKAI proportions: chunky notes & centered 3D Trace Diamond!
+      const nh = Math.max(isTrace ? 16 : 20, (isTrace ? 56 : 72) * p.scale);
+      const padX = Math.max(3.0, (isTrace ? 11.5 : 14.0) * p.scale);
       const drawX = nx - padX;
       const drawW = nw + padX * 2;
       const drawY = p.y - nh * 0.5;
@@ -2766,7 +2767,7 @@
       // Centered 3D Trace Diamond (`Sekai Trace Diamond Green / Red / Yellow`)
       if (isTrace) {
         const tdCol = colorName === "Yellow" ? "Yellow" : colorName === "Red" ? "Red" : "Green";
-        const tdSz = Math.max(14, 34 * p.scale);
+        const tdSz = Math.max(17, 42 * p.scale);
         const cx = nx + nw * 0.5;
         this.drawSkinSprite(ctx, `Sekai Trace Diamond ${tdCol}`, cx - tdSz * 0.5, p.y - tdSz * 0.5, tdSz, tdSz);
       }
@@ -2792,7 +2793,7 @@
 
         if (spA) {
           // Proportional authentic PRSK arrow sizing (matches note width nicely from 1-lane to 12-lane!)
-          const aw = Math.max(24 * p.scale, Math.min(nw * 0.96, (spA.w * 0.78) * p.scale));
+          const aw = Math.max(28 * p.scale, Math.min(nw * 1.04, (spA.w * 0.90) * p.scale));
           const ah = aw * (spA.h / spA.w);
           const ay = p.y - nh * 0.14 - ah * 0.88;
           ctx.save();
@@ -2922,7 +2923,7 @@
           this.drawNoteBar(ctx, p, tk.lane, tk.width, tk.critical ? "gold" : "slide", null, true);
         } else {
           const cx = p.left + ((p.right - p.left) * (tk.lane + tk.width * 0.5)) / 12;
-          const ds = Math.max(13, 36 * p.scale);
+          const ds = Math.max(16, 44 * p.scale);
           const diaName = tk.critical ? "Sekai Diamond Yellow" : "Sekai Diamond Green";
           this.drawSkinSprite(ctx, diaName, cx - ds * 0.5, p.y - ds * 0.5, ds, ds);
         }
@@ -3097,8 +3098,9 @@
     render() {
       const ctx = this.ctx;
       if (!ctx || !this.chart) return;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const vv = window.visualViewport;
+      const w = Math.round((vv && vv.width) || window.innerWidth);
+      const h = Math.round((vv && vv.height) || window.innerHeight);
       ctx.clearRect(0, 0, w, h);
 
       const geom = this.getHighwayGeom(w, h);
